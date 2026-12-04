@@ -116,3 +116,13 @@ Un module n'est validé qu'après tests unitaires, tests d'intégration, vérifi
 - Format de projet JSON versionné avec `format`, `formatVersion`, `scenes`, `assets` et `settings`.
 - Sauvegarde locale par projet ; export/import JSON de secours.
 - Les données restent dans le navigateur et sur l'appareil utilisé. Elles ne sont pas synchronisées entre appareils.
+
+
+## Implémentation de la phase 3 — éditeur de scènes
+- Canvas 2D HTML avec dimensions logiques 720 × 1280.
+- Objets sérialisables : identifiant, type, nom, position, dimensions, rotation, couleur, visibilité et verrouillage.
+- Types initiaux : rectangle, ellipse et texte.
+- Sélection tactile/souris, déplacement et redimensionnement par poignée.
+- Hiérarchie et inspecteur synchronisés avec la scène.
+- Modifications persistées dans IndexedDB.
+- Cette couche est un éditeur de scène ; elle n'est pas encore le runtime de jeu.
