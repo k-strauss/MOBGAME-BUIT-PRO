@@ -10,13 +10,18 @@ Chaque phase doit être terminée et testée avant de passer à la suivante. Les
 - [x] Liste A à Z.
 - [ ] Spécification détaillée du format de projet.
 
-## Phase 1 — Socle web mobile
-- Structure du projet.
-- Interface responsive portrait/paysage.
-- Navigation et panneaux rétractables.
-- Gestion tactile et clavier.
-- Thèmes et paramètres.
-- Tests sur mobile.
+## Phase 1 — Socle web mobile — INTERFACE CRÉÉE
+- [x] Structure de l'application web (`index.html`, `styles.css`, `app.js`).
+- [x] Interface responsive portrait/paysage.
+- [x] Adaptation téléphone, tablette et ordinateur.
+- [x] Navigation mobile en bas de l'écran.
+- [x] Panneaux mobiles rétractables : scène, hiérarchie, inspecteur, ressources et console.
+- [x] Menu, thème clair/sombre et affichage adaptatif.
+- [x] Prise en charge des interactions tactiles via les contrôles natifs du navigateur.
+- [x] Vérification statique des liens de fichiers et de la syntaxe JavaScript.
+- [ ] Tests réels sur plusieurs téléphones et navigateurs.
+
+**Note :** la phase 1 construit le cadre de l'éditeur. Les outils de création, le moteur 2D et l'exécution Play ne sont pas encore implémentés.
 
 ## Phase 2 — Accueil et projets
 - Création et ouverture de projets.
@@ -131,6 +136,11 @@ Chaque phase doit être terminée et testée avant de passer à la suivante. Les
 - Tests d'installation.
 - Étude iOS selon ses contraintes.
 - Guide de publication.
+
+## État de validation au 4 décembre 2026
+- Phase 1 : code créé et vérifications statiques effectuées.
+- Tests physiques sur Android/iPhone : non effectués depuis cet environnement.
+- Phase 2 et suivantes : non commencées.
 
 ## Phase 17 — Version stable
 - Audit sécurité.
