@@ -21,13 +21,24 @@
         <span class="status-chip" id="saveStatus">Socle éditeur</span>
       </div>
       <div class="top-actions">
+        <button class="small-tool" id="homeButton" type="button" title="Accueil des projets" aria-label="Accueil des projets">⌂</button>
+        <button class="small-tool" id="saveButton" type="button" title="Enregistrer le projet">💾</button>
         <button class="icon-button" id="themeButton" type="button" aria-label="Changer le thème" title="Changer le thème">☼</button>
         <button class="primary-button" id="playButton" type="button" disabled title="Le moteur d'exécution arrivera dans une prochaine phase">▶ <span>Play</span></button>
         <button class="icon-button" id="menuButton" type="button" aria-label="Ouvrir le menu" aria-expanded="false">⋯</button>
       </div>
     </header>
 
-    <main class="workspace">
+    <section class="home-screen" id="homeScreen" aria-label="Gestionnaire de projets">
+      <div class="home-inner">
+        <div class="home-heading"><span class="eyebrow">MOTEUR DE CRÉATION</span><h1>Mes projets</h1><p>Crée un projet vide ou reprends ton travail. Tes projets restent enregistrés sur cet appareil.</p></div>
+        <div class="project-actions"><form id="createProjectForm" class="create-project-form"><label for="newProjectName">Nom du nouveau projet</label><div class="create-row"><input id="newProjectName" maxlength="60" placeholder="Mon premier projet" required><button class="primary-button create-button" type="submit">＋ Créer</button></div></form><div class="backup-actions"><button class="secondary-button" id="importProjectButton" type="button">Importer une sauvegarde</button><button class="secondary-button" id="exportAllButton" type="button">Exporter mes projets</button><input id="importProjectInput" type="file" accept="application/json,.json" hidden></div></div>
+        <div class="projects-heading"><h2>Projets enregistrés</h2><span id="projectCount">0 projet</span></div>
+        <div class="projects-list" id="projectsList"><div class="projects-empty">Chargement des projets…</div></div>
+        <p class="storage-note" id="storageNote">Stockage local de ce navigateur — pense à exporter régulièrement une sauvegarde.</p>
+      </div>
+    </section>
+    <main class="workspace" id="workspace">
       <aside class="desktop-panel hierarchy-panel" id="hierarchyPanel" aria-label="Hiérarchie">
         <div class="panel-heading"><div><span class="eyebrow">STRUCTURE</span><h2>Hiérarchie</h2></div><span class="panel-count">0</span></div>
         <div class="empty-panel"><span class="empty-icon">◇</span><strong>Aucun objet</strong><p>La liste des objets de la scène apparaîtra ici.</p></div>
