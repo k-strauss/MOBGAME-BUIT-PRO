@@ -271,7 +271,7 @@ Les éléments indiqués comme extensions ne sont pas oubliés : ils seront plan
 - [x] README initial présent.
 - [x] Vision générale et architecture définies.
 - [x] Feuille de route des neuf étapes rédigée.
-- [ ] Étape 1 : éditeur de base à développer.
+- [x] Étape 1 : première version de l'éditeur créée dans index.html ; tests navigateur à effectuer.
 - [ ] Étapes 2 à 9 : à réaliser dans l'ordre.
 
-**État :** planification enregistrée ; aucun jalon fonctionnel n'est déclaré terminé à ce stade.
+**État :** le code initial de l'étape 1 est enregistré dans index.html. La validation sur navigateur et téléphone reste à effectuer ; les étapes 2 à 9 ne sont pas commencées.
