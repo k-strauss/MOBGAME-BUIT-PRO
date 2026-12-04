@@ -28,9 +28,11 @@ Chaque phase doit être terminée et testée avant de passer à la suivante. Les
 - [x] Création de projets vides.
 - [x] Ouverture, renommage, duplication et suppression.
 - [x] Stockage local IndexedDB.
-- [x] Sauvegarde manuelle et mise à jour automatique des métadonnées.
+- [x] Enregistrement des opérations de création, renommage, duplication, import et suppression dans IndexedDB.
+- [x] Bouton d'enregistrement manuel du projet ouvert.
 - [x] Export de tous les projets et import de sauvegarde JSON.
 - [x] Version du format de projet et validation des imports.
+- [ ] Autosauvegarde des futures modifications de scènes (à connecter quand l'éditeur sera développé en phase 3).
 - [ ] Récupération après fermeture brutale à tester sur appareils réels.
 - [ ] Migration automatique entre versions à développer lorsqu'un changement de format sera nécessaire.
 
