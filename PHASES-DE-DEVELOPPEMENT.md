@@ -32,19 +32,27 @@ Chaque phase doit être terminée et testée avant de passer à la suivante. Les
 - [x] Bouton d'enregistrement manuel du projet ouvert.
 - [x] Export de tous les projets et import de sauvegarde JSON.
 - [x] Version du format de projet et validation des imports.
-- [ ] Autosauvegarde des futures modifications de scènes (à connecter quand l'éditeur sera développé en phase 3).
+- [x] Autosauvegarde des modifications de scènes connectée en phase 3.
 - [ ] Récupération après fermeture brutale à tester sur appareils réels.
 - [ ] Migration automatique entre versions à développer lorsqu'un changement de format sera nécessaire.
 
-**Limite actuelle :** l'éditeur ne modifie pas encore de scènes ni d'objets. Les projets sont créés avec une scène vide. La sauvegarde JSON est un format de secours, pas une archive ZIP.
+**Limite à la fin de la phase 2 :** les projets étaient créés avec une scène vide. La phase 3 ajoute maintenant l'édition de scènes et d'objets. La sauvegarde JSON reste un format de secours, pas une archive ZIP.
 
-## Phase 3 — Éditeur de scènes
-- Vue de scène.
-- Hiérarchie.
-- Sélection et transformation.
-- Inspecteur.
-- Annuler/rétablir.
-- Plusieurs scènes.
+## Phase 3 — Éditeur de scènes 2D — BASE IMPLÉMENTÉE
+- [x] Canvas 2D de scène (720 × 1280).
+- [x] Ajout de rectangles, cercles et objets texte.
+- [x] Sélection souris/tactile et hiérarchie synchronisée.
+- [x] Déplacement et redimensionnement par interaction directe.
+- [x] Inspecteur : nom, position, dimensions, rotation, couleur, texte, visibilité et verrouillage.
+- [x] Création et changement entre plusieurs scènes.
+- [x] Duplication et suppression d'objets.
+- [x] Grille visuelle et zoom.
+- [x] Annuler/rétablir avec boutons.
+- [x] Sauvegarde automatique des modifications dans IndexedDB.
+- [ ] Tests réels sur Android, tablette et plusieurs navigateurs.
+- [ ] Sélection multiple, gizmo de rotation, copier/coller et aimantation configurable à développer.
+
+**Limite :** cette phase fournit les outils d'édition et le stockage des scènes. Elle ne contient pas encore le runtime de jeu, la physique ni l'exécution Play.
 
 ## Phase 4 — Noyau runtime
 - Objets et composants.
@@ -148,7 +156,8 @@ Chaque phase doit être terminée et testée avant de passer à la suivante. Les
 - Phase 1 : code créé et vérifications statiques effectuées.
 - Tests physiques sur Android/iPhone : non effectués depuis cet environnement.
 - Phase 2 : gestionnaire et stockage IndexedDB créés ; tests réels et récupération après fermeture à compléter.
-- Phase 3 et suivantes : non commencées.
+- Phase 3 : éditeur de scènes 2D de base implémenté ; tests sur appareils réels à effectuer.
+- Phase 4 et suivantes : non commencées.
 
 ## Phase 17 — Version stable
 - Audit sécurité.
