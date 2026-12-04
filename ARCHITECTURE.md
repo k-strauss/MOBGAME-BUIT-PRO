@@ -126,3 +126,13 @@ Un module n'est validé qu'après tests unitaires, tests d'intégration, vérifi
 - Hiérarchie et inspecteur synchronisés avec la scène.
 - Modifications persistées dans IndexedDB.
 - Cette couche est un éditeur de scène ; elle n'est pas encore le runtime de jeu.
+
+
+## 12. Éditeur de scènes — phase 3
+- Chaque scène possède un identifiant, un nom et une liste d'objets.
+- La propriété `activeSceneId` du projet mémorise la scène actuellement éditée.
+- Les objets sont sérialisés dans les scènes du projet IndexedDB.
+- L'historique local de l'éditeur conserve jusqu'à 60 états pour annuler/rétablir.
+- Les interactions sur le canvas utilisent Pointer Events pour la souris et le tactile.
+- Les modifications sont enregistrées automatiquement après un court délai.
+- Le canvas de l'éditeur n'est pas encore le rendu d'exécution du jeu.
