@@ -54,7 +54,7 @@
       const content = $("#drawerContent");
       if (name === "resources") content.innerHTML = '<div class="resource-empty"><span>▧</span><div><strong>Bibliothèque vide</strong><p>Les ressources du projet seront affichées ici.</p></div></div>';
       if (name === "console") content.innerHTML = '<div class="resource-empty"><span>⌘</span><div><strong>Console initialisée</strong><p>Aucun message pour le moment.</p></div></div>';
-      if (name === "timeline") content.innerHTML = '<div class="resource-empty"><span>◷</span><div><strong>Chronologie indisponible</strong><p>L'éditeur d'animation sera ajouté dans une prochaine phase.</p></div></div>';
+      if (name === "timeline") content.innerHTML = "<div class=\"resource-empty\"><span>◷</span><div><strong>Chronologie indisponible</strong><p>L'éditeur d'animation sera ajouté dans une prochaine phase.</p></div></div>";
     });
   });
 
