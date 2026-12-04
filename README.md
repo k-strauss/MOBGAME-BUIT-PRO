@@ -12,7 +12,8 @@ Ouvre **[index.html](./index.html)** dans un navigateur compatible pour découvr
 - [x] Première version de l'éditeur (étape 1) créée dans `index.html`
 - [ ] Tests sur différents navigateurs et téléphones
 - [x] Première version des contrôles mobiles (étape 2) créée dans `index.html` ; tests tactiles à effectuer
-- [ ] Étapes 3 à 9
+- [x] Première version de la physique avancée (étape 3) créée dans `index.html` ; tests de jeu à effectuer
+- [ ] Étapes 4 à 9
 
 ## Étape 1 — Éditeur de base
 
@@ -40,3 +41,14 @@ La deuxième version ajoute :
 - la gestion du relâchement et de l'annulation du toucher pour éviter les commandes bloquées.
 
 La validation sur un vrai téléphone reste à effectuer. L'étape 2 est développée, mais pas encore déclarée validée.
+
+## Étape 3 — Physique avancée
+
+La troisième version ajoute :
+- les collisions avec les bords de la zone de jeu, le sol et le dessus/côtés des plateformes ;
+- le double saut (deux sauts avant de retoucher une surface) ;
+- des plateformes fixes, mobiles, tombantes et rebondissantes ;
+- une pente de démonstration suivie par les pieds du personnage ;
+- l'ajout et la configuration de plateformes dans l'inspecteur (position, largeur et comportement).
+
+La syntaxe JavaScript a été vérifiée. Les essais de gameplay sur navigateur et téléphone restent nécessaires : l'étape 3 est développée, mais pas encore validée.
