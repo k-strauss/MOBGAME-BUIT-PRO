@@ -3,7 +3,7 @@
 
 MOBGAME-BUIT PRO est un projet de moteur de création de jeux vidéo utilisable directement dans un navigateur mobile. L'objectif est de donner aux créateurs les outils pour concevoir leurs propres jeux, sans devoir installer un logiciel lourd.
 
-**Ce dépôt contient actuellement le plan de conception. Le moteur lui-même n'est pas encore développé.**
+**Phase 1 réalisée : le socle de l'interface web responsive est en place. Le moteur de jeu et ses outils de création restent à développer.**
 
 ## Vision
 Créer un environnement de développement de jeux avec :
@@ -39,8 +39,8 @@ Créer un environnement de développement de jeux avec :
 ## État actuel
 - [x] Ancien prototype de jeu retiré de la page d'accueil.
 - [x] Nouvelle vision et documentation de conception préparées.
-- [ ] Prototype de l'interface de l'éditeur.
-- [ ] Cœur du moteur 2D.
+- [x] Socle de l'interface de l'éditeur (phase 1).
+- [ ] Cœur du moteur 2D (phases suivantes).
 - [ ] MOBScript V1.
 - [ ] Outils avancés et module 3D.
 
