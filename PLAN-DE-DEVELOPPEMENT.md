@@ -1,279 +1,539 @@
-# MOBGAME-BUIT PRO — Plan complet de développement
+# PLAN COMPLET — MOBGAME-BUIT PRO
+## Concevoir un moteur de création de jeux vidéo dans un navigateur mobile
 
-**Propriétaire :** k-strauss  
-**Dépôt :** https://github.com/k-strauss/MOBGAME-BUIT-PRO
-
-> Feuille de route de référence. Les neuf étapes seront réalisées dans l'ordre. Une étape ne sera déclarée terminée qu'après vérification et validation.
-
-## 1. Vision du projet
-
-Créer un éditeur et un moteur de jeux 2D utilisables sur téléphone, dans un navigateur, sans installation et sans bibliothèque externe.
-
-- Technologies du cœur : HTML, CSS et JavaScript natifs.
-- Rendu 2D avec Canvas 2D.
-- Interface française, conçue d'abord pour les petits écrans en portrait.
-- Mode Zéro Code et langage MOBSCRIPT.
-- Sauvegarde locale lorsque le navigateur l'autorise.
-- Cible de 60 FPS avec qualité adaptative ; les performances dépendent du téléphone et de la complexité du jeu.
-- Comptes, publication en ligne, partage hébergé et classements mondiaux nécessitent un backend sécurisé.
-- Ne jamais demander ni enregistrer de mot de passe, jeton GitHub ou clé secrète dans le code.
-
-## 2. Architecture cible
-
-### Cœur du moteur
-- Boucle de jeu avec requestAnimationFrame et gestion du temps delta.
-- Rendu Canvas 2D.
-- Système de scènes et de nœuds.
-- Physique 2D, collisions et événements.
-- Entrées tactiles et clavier.
-- Ressources images, sons et polices.
-- Audio via Web Audio API.
-- Sauvegarde/chargement et gestion des erreurs.
-
-### Éditeur visuel
-- Interface mobile portrait.
-- Trois zones : liste des objets, aperçu du jeu, propriétés.
-- Panneaux repliables ou onglets pour rester utilisables sur petit écran.
-- Barre supérieure avec nom du projet.
-- Boutons PLAY et STOP accessibles.
-- Ajout, sélection, duplication et suppression d'objets.
-
-### Système de nœuds
-Chaque nœud aura un identifiant, un nom, un type, un parent, des enfants, une position X/Y, une taille, une visibilité, un ordre d'affichage et des propriétés propres à son type.
-
-Types prévus : Joueur, Ennemi, Sol, Plateforme, Pièce, Décor, Texte, Bouton, Caméra, Projectile, Particule et Audio.
-
-### Organisation cible des fichiers
-- index.html : point d'entrée de l'application.
-- src/engine/ : boucle, rendu, scènes, nœuds, physique, entrées et audio.
-- src/editor/ : interface, hiérarchie, inspecteur et aperçu.
-- src/mobscript/ : analyseur et exécution de MOBSCRIPT.
-- src/game/ : projet de démonstration.
-- assets/ : ressources locales.
-- README.md : présentation et utilisation.
-- PLAN-DE-DEVELOPPEMENT.md : feuille de route.
-
-**Règle de départ :** l'étape 1 sera livrée dans un seul index.html complet et autonome, comme demandé. La séparation en fichiers pourra être introduite plus tard sans perdre la possibilité de publier une version autonome.
+**Statut : conception — le moteur n'est pas encore développé.**
 
 ---
 
-# 3. Les neuf étapes
+# 1. Vision générale
 
-## ÉTAPE 1 — Éditeur de base
+MOBGAME-BUIT PRO ne doit pas être un jeu déjà fabriqué. C'est un logiciel permettant à chaque utilisateur de créer ses propres jeux vidéo.
 
-**Objectif :** première application mobile visible et testable, avec un personnage qui saute.
+L'utilisateur ouvre le site sur son téléphone, crée un projet, ajoute des scènes et des objets, importe ses images et sons, définit les comportements avec MOBScript ou les outils visuels, teste le résultat puis exporte son jeu.
 
-Interface :
-- En-tête MOBGAME-BUIT PRO.
-- Liste initiale : Joueur, Sol et bouton + Pièce.
-- Canvas de référence 360 × 400, adapté à l'écran.
-- Panneau de propriétés.
-- Boutons PLAY et STOP.
-- Mise en page portrait et commandes tactiles suffisamment grandes.
+L'ambition est de reprendre les grands principes d'Unity et de Godot, en les adaptant à une interface web mobile. Il ne s'agit pas de copier leurs marques, interfaces ou codes.
 
-Objets et propriétés :
-- Joueur dessiné avec un visage et des yeux.
-- Sol dessiné dans le canvas.
-- Pièce ajoutable et sélectionnable.
-- Propriétés du joueur : couleur, taille, vitesse et position X.
-- Les changements dans l'inspecteur sont visibles immédiatement.
+## Objectifs
+- Éditeur utilisable au doigt sur Android, iPhone, tablette et ordinateur.
+- Création de jeux 2D en priorité.
+- Architecture préparée pour la 3D, qui sera développée après stabilisation de la 2D.
+- Langage de programmation propre : MOBScript.
+- Système visuel sans code pour les débutants.
+- Mode code pour les utilisateurs qui veulent programmer.
+- Sauvegarde locale, import/export et publication web.
+- Projet structuré, documenté, testable et extensible.
 
-Simulation :
-- Gravité.
-- Saut au toucher dans la zone de jeu.
-- Collision simple avec le sol.
-- PLAY démarre la simulation.
-- STOP arrête la simulation et remet l'aperçu dans un état cohérent.
-
-**Validation :** affichage sur Android, sélection des objets, propriétés fonctionnelles, gravité, saut, collision avec le sol, PLAY et STOP sans erreur bloquante.
-
-**Livrable :** index.html complet et autonome.
-
-## ÉTAPE 2 — Contrôles mobiles
-
-- Boutons tactiles gauche, droite et SAUT.
-- Joystick virtuel.
-- Joystick pouvant apparaître à l'endroit où le doigt commence le geste.
-- Multi-touch : déplacement et saut simultanés.
-- Gestion de pointerdown, pointermove, pointerup et pointercancel.
-- Boutons déplaçables et redimensionnables dans un mode de configuration.
-- Prévention des défilements involontaires pendant le jeu.
-
-**Validation :** le joueur court et saute avec deux doigts ; aucun contrôle ne reste bloqué après avoir levé le doigt ; les commandes restent utilisables sur petit écran.
-
-## ÉTAPE 3 — Physique complète
-
-- Collisions avec sol, murs et plateformes.
-- Plateformes fixes, mobiles et qui tombent.
-- Double saut configurable.
-- Rebonds.
-- Pentes avec contact stable.
-- Glissade.
-- Paramètres de gravité, accélération, vitesse et force de saut.
-- Détection fiable des collisions, y compris à vitesse élevée autant que possible.
-
-**Validation :** pas de traversée des plateformes dans les tests normaux ; plateformes mobiles fonctionnelles ; double saut respecté ; collisions stables sur différentes tailles d'écran.
-
-## ÉTAPE 4 — Jeu complet
-
-- Trois cœurs au départ.
-- Dégâts et invincibilité temporaire d'une seconde.
-- Mort, respawn et Game Over.
-- Score et pièces à ramasser.
-- Dix pièces dans le kit de démonstration.
-- Ennemis qui patrouillent.
-- Détection des contacts entre joueur, ennemis et pièces.
-- Écran de victoire.
-- Sons de saut, collecte, dégât et victoire.
-- HUD : cœurs, score, pièces et temps.
-
-**Validation :** une pièce ne peut être collectée qu'une fois ; dégâts et invincibilité fonctionnent ; le joueur peut perdre, gagner et recommencer ; le son peut être coupé.
-
-## ÉTAPE 5 — Scènes et niveaux
-
-- Scènes : Menu, Niveau 1, Niveau 2 et préparation du Boss.
-- Au moins trois niveaux jouables.
-- Passage d'une scène à une autre.
-- Chargement et déchargement propres des objets.
-- Format de projet prévu pour accueillir jusqu'à 100 niveaux, sans promettre des performances illimitées.
-- Sauvegarde locale du meilleur score.
-- Écran de sélection des niveaux et progression.
-
-**Validation :** transitions sans duplication d'objets ; meilleur score conservé après rechargement si le stockage local est disponible ; chaque niveau possède un départ et une condition de fin.
-
-## ÉTAPE 6 — MOBSCRIPT V1
-
-Créer un langage lisible en français simplifié, sans demander aux utilisateurs d'écrire du JavaScript.
-
-Cinq commandes initiales :
-1. créer : créer un nœud.
-2. bouger : déplacer un nœud.
-3. quand touche : réagir à un contact.
-4. jouer_son : jouer un son.
-5. changer_scène : changer de scène.
-
-Exemples indicatifs :
-- créer pièce
-- bouger joueur de 10
-- quand joueur touche pièce -> score + 1
-- jouer_son "saut"
-- changer_scène "Niveau 2"
-
-Sécurité et qualité :
-- Analyseur limité à la grammaire MOBSCRIPT.
-- Pas d'exécution de JavaScript arbitraire avec eval.
-- Messages d'erreur en français avec numéro de ligne.
-- Documentation et exemples intégrés.
-- Mode visuel disponible sans écrire de code.
-
-**Validation :** les cinq commandes fonctionnent ; les erreurs sont expliquées ; MOBSCRIPT ne peut pas accéder librement au navigateur ou aux données privées.
-
-## ÉTAPE 7 — Effets et musique
-
-- Particules : explosion, poussière, étincelles et confettis.
-- Flash rouge en cas de dégât.
-- Fondu de transition.
-- Caméra qui suit le joueur avec douceur.
-- Limites de caméra, zoom et tremblement.
-- Décors à parallaxe.
-- Ciel, nuages, cycle jour/nuit, pluie et neige.
-- Musique de fond en boucle.
-- Volume et bouton mute.
-- Sons via Web Audio API et ressources autorisées.
-
-**Validation :** effets désactivables ou réduits sur les téléphones modestes ; audio démarré après interaction si le navigateur l'exige ; caméra limitée au niveau.
-
-## ÉTAPE 8 — Export et partage
-
-- Sauvegarde automatique avec localStorage.
-- Gestion des erreurs de quota et avertissement si le stockage est indisponible.
-- Export d'un jeu en un fichier HTML autonome lorsque ses ressources peuvent être intégrées.
-- Import d'images depuis la galerie.
-- Aperçu des images importées.
-- Export et réimport d'une sauvegarde de projet.
-- Préparation du partage par lien.
-- Classement en ligne après mise en place d'un service serveur.
-
-Limites à expliquer :
-- Un lien partageable nécessite un hébergement et un emplacement de stockage.
-- Un classement mondial nécessite une API et une base de données.
-- Un fichier HTML autonome peut devenir volumineux si beaucoup de ressources sont intégrées.
-- Le navigateur peut limiter le stockage local et l'accès aux fichiers.
-
-**Validation :** un projet exporté peut être réimporté ; le HTML exporté s'ouvre dans un navigateur compatible ; les images sont conservées si le format le permet.
-
-## ÉTAPE 9 — Version finale PRO
-
-- Menu principal MOBGAME-BUIT PRO.
-- Gestion des projets : créer, ouvrir, renommer, dupliquer, supprimer et exporter.
-- Kit de démarrage : joueur, niveau, ennemi et dix pièces.
-- Boss final avec barre de vie et trois attaques distinctes.
-- Optimisations : boucle de rendu efficace, limitation des effets, qualité adaptative et réduction des allocations.
-- Tests sur Chrome Android, Samsung Internet et Safari iOS lorsque disponibles.
-- README complet avec présentation, démarrage, captures et limites connues.
-- Préparation de la publication web.
-- Architecture préparée pour un futur export APK, sans prétendre qu'un APK natif est déjà généré.
-
-### Comptes et publication
-Les comptes gratuits, la synchronisation entre appareils, la publication hébergée et les classements nécessitent un backend ou un fournisseur de service. Ils seront ajoutés avec une architecture sécurisée : authentification spécialisée, aucun mot de passe stocké en clair, règles d'accès côté serveur, validation des données et protection contre les abus. Le moteur local doit rester utilisable sans compte.
-
-**Validation finale :** kit de démarrage fonctionnel, fonctions essentielles testées, erreurs bloquantes corrigées, documentation honnête et application publiée pour téléphone.
+## Limites à reconnaître
+Un moteur de niveau Unity est un chantier de longue durée. Les performances dépendent du navigateur, du téléphone, de la taille des scènes et des effets. Le navigateur ne permet pas de produire directement un APK natif universel sans étape supplémentaire. L'export web sera prioritaire ; Android empaqueté et les fonctions 3D avancées viendront plus tard.
 
 ---
 
-## 4. Contrôle global des fonctionnalités A à Z
+# 2. Expérience utilisateur et interface
 
-| Lettre | Domaine | Étape principale |
-|---|---|---:|
-| A | Animations image par image, marche, saut, attaque, mort, vitesse | Extensions après le socle |
-| B | Boutons tactiles, multi-touch, déplacement et taille | 2 |
-| C | Caméra, suivi, zoom, limites, shake | 7 |
-| D | Décors, parallaxe, météo, jour/nuit | 7 |
-| E | Éditeur visuel, objets, aperçu, propriétés | 1 à 3 |
-| F | Sauvegarde, import d'images, export | 8 |
-| G | Gravité, saut, collisions, plateformes, pentes | 1 à 3 |
-| H | HUD, menus, pause, Game Over, victoire | 4 à 9 |
-| I | IA ennemis et boss à trois attaques | 4 et 9 |
-| J | Joystick virtuel et visée | 2 |
-| K | Kit de démarrage prêt à jouer | 4 puis 9 |
-| L | Langage MOBSCRIPT et événements | 6 |
-| M | Musique, effets sonores et volume | 4 et 7 |
-| N | Nœuds avec relations parent/enfant | 1 puis extensions |
-| O | Optimisation mobile et qualité adaptative | Toutes, finalisée en 9 |
-| P | Particules, explosions, poussière et transitions | 7 |
-| Q | Adaptation téléphone/tablette et résolution | Toutes |
-| R | Partage, publication et classements en ligne | 8 et 9 |
-| S | Scènes, niveaux et transitions | 5 |
-| T | Projectiles, tirs, poursuite et munitions | Extensions après le socle |
-| U | Comptes, projets et publication | 9 avec backend |
-| V | Vie, dégâts, invincibilité, mort et respawn | 4 |
-| W | Navigateur et mode hors-ligne | 8 et 9 |
-| X | Export HTML, lien et préparation APK | 8 et 9 |
-| Y | Personnalisation du personnage et images | Extensions après le socle |
-| Z | Mode Zéro Code, mode MOBSCRIPT et création de projets | 1, 6 et 9 |
+## 2.1 Écran d'accueil
+- Créer un projet.
+- Ouvrir un projet récent.
+- Importer un projet.
+- Modèles de départ : vide, plateforme 2D, vue de dessus, jeu narratif, prototype 3D.
+- Tutoriels et documentation.
+- Paramètres, langue, thème et aide.
+- Indication claire des projets locaux et des projets synchronisés.
 
-Les éléments indiqués comme extensions ne sont pas oubliés : ils seront planifiés après validation du socle correspondant, sans sauter les neuf grandes étapes.
+## 2.2 Éditeur principal
+L'interface s'adapte à l'écran :
+- Barre supérieure : nom du projet, enregistrer, annuler/rétablir, Play, Pause, Stop, paramètres.
+- Zone centrale : vue de scène et aperçu du jeu.
+- Panneau Hiérarchie : objets et relations parent/enfant.
+- Panneau Inspecteur : propriétés de l'objet sélectionné.
+- Navigateur de ressources : images, sons, polices, scènes, scripts et matériaux.
+- Console : erreurs, avertissements, logs et recherche.
+- Chronologie : animations, événements et séquences.
+- Barre mobile rétractable : les panneaux peuvent s'ouvrir en tiroirs pour ne pas étouffer la vue centrale.
 
-## 5. Méthode de travail pour chaque étape
+## 2.3 Ergonomie mobile
+- Portrait et paysage.
+- Boutons suffisamment grands pour le toucher.
+- Déplacement, zoom et rotation à deux doigts.
+- Appui long pour menus contextuels.
+- Glisser-déposer avec solution alternative par boutons.
+- Clavier mobile pris en compte dans les panneaux de code.
+- Sauvegarde automatique avec indication de l'état.
+- Mode compact et mode avancé.
+- Possibilité de connecter souris, clavier et manette lorsqu'ils sont disponibles.
 
-1. Examiner l'état actuel du dépôt.
-2. Lire les fichiers concernés avant de les modifier.
-3. Développer une version complète et cohérente.
-4. Vérifier la syntaxe et les interactions importantes.
-5. Tester les cas normaux et les erreurs possibles.
-6. Mettre à jour le dépôt avec un commit explicite.
-7. Indiquer ce qui fonctionne, ce qui a été testé et ce qui reste à faire.
-8. Attendre la validation de Kayron avant de commencer l'étape suivante.
+---
 
-## 6. État initial du projet
+# 3. Système de projets et fichiers
 
-- [x] Dépôt GitHub identifié : k-strauss/MOBGAME-BUIT-PRO.
-- [x] README initial présent.
-- [x] Vision générale et architecture définies.
-- [x] Feuille de route des neuf étapes rédigée.
-- [x] Étape 1 : première version de l'éditeur créée dans index.html ; tests navigateur à effectuer.
-- [x] Étape 2 : première version des contrôles mobiles ajoutée dans index.html ; tests tactiles à effectuer.
-- [x] Étape 3 : première version de la physique avancée ajoutée dans index.html ; tests de gameplay à effectuer.
-- [ ] Étapes 4 à 9 : à réaliser dans l'ordre.
+Chaque projet contient :
+- paramètres du projet ;
+- scènes ;
+- objets et composants ;
+- scripts MOBScript ;
+- ressources importées ;
+- animations ;
+- sons et musiques ;
+- interfaces utilisateur ;
+- paramètres d'export ;
+- métadonnées et versions.
 
-**État :** les premières versions des étapes 1 à 3 sont enregistrées dans index.html. Les validations sur navigateur et téléphone restent à effectuer ; les étapes 4 à 9 ne sont pas commencées.
+Fonctions :
+- Créer, ouvrir, renommer, dupliquer, fermer et supprimer un projet.
+- Sauvegarde automatique et sauvegarde manuelle.
+- Annuler/rétablir.
+- Historique de versions local.
+- Importer/exporter un projet complet en archive.
+- Détecter les ressources manquantes.
+- Vérifier les liens entre scènes et ressources.
+- Autosauvegarde après interruption.
+- Stockage local via IndexedDB ; téléchargement d'une archive comme sauvegarde de secours.
+- Synchronisation cloud facultative dans une phase future, avec authentification et règles de confidentialité.
+
+Format de projet : fichiers JSON documentés pour les scènes et paramètres, fichiers MOBScript pour les scripts, ressources binaires séparées et manifeste central versionné.
+
+---
+
+# 4. Éditeur de scènes
+
+- Créer plusieurs scènes.
+- Ajouter, supprimer, dupliquer et renommer une scène.
+- Définir la scène de démarrage.
+- Organiser les scènes en dossiers.
+- Passer d'une scène à une autre.
+- Définir dimensions, orientation, résolution logique et couleur de fond.
+- Grille, aimantation, règles et repères.
+- Zoom, déplacement et cadrage.
+- Sélection simple ou multiple.
+- Copier/coller des objets.
+- Verrouiller et masquer des objets dans l'éditeur.
+- Groupes et objets parent/enfant.
+- Prévisualisation de la caméra du jeu.
+- Guides et aperçu des limites de l'écran mobile.
+
+---
+
+# 5. Objets, nœuds et composants
+
+Objets de base :
+- Objet vide.
+- Sprite/image.
+- Forme géométrique.
+- Texte.
+- Caméra.
+- Lumière.
+- Zone de collision.
+- Corps physique.
+- Audio.
+- Bouton et élément d'interface.
+- Tilemap et terrain.
+- Particules.
+- Objet 3D lorsque le module 3D sera disponible.
+
+Chaque objet possède un transform : position, rotation, échelle, visibilité et ordre d'affichage.
+
+Système de composants :
+- Ajouter/retirer un composant.
+- Activer/désactiver un composant.
+- Plusieurs composants sur un même objet.
+- Héritage parent/enfant.
+- Préfabriqués : objets réutilisables configurés une fois puis instanciés.
+- Variantes de préfabriqués.
+- Références entre objets avec vérification des références cassées.
+
+Inspecteur :
+- propriétés regroupées ;
+- champs numériques et curseurs ;
+- couleurs ;
+- cases à cocher ;
+- listes de choix ;
+- réinitialisation d'une propriété ;
+- copier/coller de valeurs ;
+- affichage des erreurs de configuration.
+
+---
+
+# 6. Moteur de rendu 2D
+
+- Rendu par canvas avec architecture indépendante du système d'édition.
+- Sprites, images, formes, texte et couches.
+- Ordre de profondeur et tri.
+- Caméra 2D, zoom, suivi et limites.
+- Parallaxe.
+- Transparence et mélange.
+- Atlas de sprites et découpage d'images.
+- Tilemaps, tuiles et pinceau de terrain.
+- Animation image par image.
+- Gestion du redimensionnement et des ratios d'écran.
+- Culling : ne pas dessiner les éléments invisibles hors écran.
+- Mise en cache des ressources.
+- Qualité graphique réglable.
+- Mesure du temps de rendu et des images par seconde.
+
+Le moteur doit garder une séparation entre l'éditeur et l'exécution du jeu pour éviter que les outils d'édition ralentissent inutilement le jeu lancé.
+
+---
+
+# 7. Physique et collisions 2D
+
+- Corps statiques, dynamiques et cinématiques.
+- Gravité réglable.
+- Collisions cercle, rectangle et polygone.
+- Détection des contacts.
+- Friction, restitution et masse.
+- Couches et masques de collision.
+- Déclencheurs sans collision physique.
+- Raycasts et formes de détection.
+- Plateformes mobiles.
+- Contraintes et articulations dans une version avancée.
+- Débogage visuel des formes et contacts.
+- Pas de simulation fixe pour une physique stable.
+- Outils de test et scènes de validation.
+
+---
+
+# 8. Animation et cinématique
+
+- Éditeur de timeline.
+- Images clés.
+- Position, rotation, échelle, couleur et transparence.
+- Courbes d'interpolation.
+- Boucles, ping-pong et lecture unique.
+- Animation de sprites.
+- Animation d'interface.
+- Événements déclenchés sur la timeline.
+- Mélange de plusieurs animations dans une version avancée.
+- Aperçu et réglage de la vitesse.
+
+---
+
+# 9. MOBScript — langage propre au moteur
+
+MOBScript sera un langage simple à lire, avec des mots-clés français au départ. Il sera interprété par le moteur, avec une grammaire précise, des erreurs compréhensibles et une documentation.
+
+Exemple de syntaxe envisagée :
+
+~~~mobscript
+objet Joueur
+
+quand demarrage:
+    vie = 3
+    vitesse = 180
+
+quand touche(Piece):
+    score = score + 1
+    detruire(Piece)
+
+quand touche(Sol):
+    peut_sauter = vrai
+
+action sauter:
+    si peut_sauter:
+        appliquer_impulsion(0, -420)
+        peut_sauter = faux
+~~~
+
+Fonctions du langage :
+- variables et constantes ;
+- nombres, textes, booléens et listes ;
+- conditions si/sinon ;
+- boucles limitées et sécurisées ;
+- fonctions et paramètres ;
+- événements ;
+- accès contrôlé aux objets et composants ;
+- vecteurs et couleurs ;
+- mathématiques ;
+- temporisations et tâches ;
+- appels aux animations, sons, scènes et interfaces ;
+- messages entre objets ;
+- débogueur, erreurs avec ligne précise et aide intégrée ;
+- éditeur avec coloration, indentation et autocomplétion ;
+- documentation et exemples intégrés.
+
+Le langage visuel sans code utilisera les mêmes événements et actions que MOBScript. Les deux modes devront rester compatibles.
+
+Sécurité :
+- aucun accès direct arbitraire au système ou aux fichiers du navigateur ;
+- limites de temps d'exécution ;
+- quotas de mémoire et d'opérations ;
+- API du moteur contrôlée ;
+- scripts de projet considérés comme du contenu non fiable lorsqu'ils sont importés.
+
+---
+
+# 10. Éditeur visuel sans code
+
+- Créer des règles avec blocs.
+- Événements : démarrage, clic, touche, collision, minuterie, changement de scène.
+- Conditions et actions.
+- Variables visuelles.
+- Connexions entre objets.
+- Recherche de blocs.
+- Passage du visuel à MOBScript lorsque la conversion est possible.
+- Affichage des erreurs et des blocs incomplets.
+
+---
+
+# 11. Système d'interface utilisateur des jeux
+
+- Texte, image, bouton, panneau, jauge et curseur.
+- Menus, HUD et fenêtres.
+- Ancrages et conteneurs adaptatifs.
+- Mise en page selon la taille de l'écran.
+- Zones tactiles.
+- Contrôles virtuels : joystick, boutons, glissement et appui.
+- Gestion multitouch.
+- Accessibilité : taille du texte, contraste et zones interactives.
+- Navigation clavier/manette en complément.
+
+---
+
+# 12. Audio
+
+- Importer sons et musiques.
+- Lecture, pause, arrêt et boucle.
+- Volume général et par groupe.
+- Fondu entrant/sortant.
+- Audio spatial dans la phase 3D.
+- Déclenchement par MOBScript.
+- Gestion des formats compatibles avec les navigateurs.
+- Respect des règles du navigateur : l'audio peut nécessiter une première interaction de l'utilisateur.
+
+---
+
+# 13. Particules et effets visuels
+
+- Émetteurs de particules.
+- Durée de vie, vitesse, direction, gravité et taille.
+- Couleur et transparence au cours du temps.
+- Explosion, fumée, pluie, neige, poussière et étincelles.
+- Traînées et effets de transition.
+- Limites de particules configurables pour les téléphones modestes.
+- Outils de prévisualisation.
+
+---
+
+# 14. Ressources et importation
+
+- Importer images depuis l'appareil.
+- Importer sons, musiques, polices et fichiers de données.
+- Prévisualiser les ressources.
+- Renommer, classer, rechercher et supprimer.
+- Détecter les formats non pris en charge.
+- Convertir/redimensionner des images lorsque nécessaire.
+- Atlas de sprites.
+- Gestion des doublons et des ressources inutilisées.
+- Attribution/licence des ressources et rappel de respecter les droits d'auteur.
+
+---
+
+# 15. IA et outils d'aide — phase ultérieure
+
+- Assistant expliquant les erreurs.
+- Génération de fragments MOBScript à valider.
+- Aide à la création d'une animation ou d'une logique.
+- Suggestions de composants.
+- Documentation contextuelle.
+- Aucun code généré ne doit être exécuté sans validation.
+- Fonctions IA facultatives, avec limites et coûts clairement indiqués.
+
+---
+
+# 16. Module 3D — après la 2D stable
+
+- Vue 3D avec caméra orbitale.
+- Transformations 3D : position, rotation, échelle.
+- Maillages et primitives.
+- Matériaux et textures.
+- Caméras perspective et orthographique.
+- Lumières et ombres selon capacités.
+- Import de modèles dans des formats web compatibles.
+- Animation de modèles.
+- Terrain et environnement.
+- Collisions 3D et corps physiques.
+- Audio spatial.
+- Particules 3D.
+- Outils de navigation et gizmos.
+- Optimisation par niveau de détail, culling et budgets GPU.
+
+La 3D sera une étape distincte : elle ne sera pas annoncée comme complète tant que le rendu, l'import, les matériaux, les collisions et les performances n'auront pas été validés sur plusieurs appareils.
+
+---
+
+# 17. Aperçu, débogage et tests
+
+- Lancer, mettre en pause et arrêter le jeu.
+- Mode aperçu plein écran.
+- Recommencer la scène.
+- Inspecter les objets pendant l'exécution.
+- Console avec erreurs et avertissements.
+- Affichage FPS, temps CPU et mémoire lorsque disponible.
+- Visualisation des collisions.
+- Simuler différentes tailles d'écran.
+- Tests automatiques des fonctions essentielles.
+- Tests sur Android réel, iPhone et ordinateur.
+- Gestion des erreurs sans perdre le projet.
+
+---
+
+# 18. Exportation et publication
+
+Priorité :
+1. Exporter un jeu web autonome.
+2. Télécharger le projet complet.
+3. Générer un paquet prêt à héberger.
+4. Tester le jeu exporté hors de l'éditeur.
+5. Publication web avec une procédure documentée.
+
+Évolutions :
+- PWA du jeu exporté.
+- Partage d'un lien.
+- Export Android via une chaîne d'empaquetage dédiée.
+- iOS selon les contraintes de signature et de distribution.
+- Publication et mises à jour de versions.
+
+L'éditeur web ne pourra pas, à lui seul, contourner les règles de signature Android/iOS. La génération d'applications natives demandera des outils et étapes supplémentaires.
+
+---
+
+# 19. Sauvegarde, synchronisation et comptes
+
+Phase locale :
+- IndexedDB ;
+- export/import de projet ;
+- sauvegarde automatique ;
+- récupération après fermeture accidentelle.
+
+Phase en ligne facultative :
+- comptes ;
+- synchronisation multi-appareils ;
+- partage de projets ;
+- collaboration ;
+- historique distant ;
+- permissions et sauvegardes.
+
+Aucun mot de passe ou secret ne doit être stocké en clair dans le dépôt. La sécurité des comptes et des données doit être conçue avant d'activer les services en ligne.
+
+---
+
+# 20. Accessibilité, langues et personnalisation
+
+- Français en premier.
+- Architecture prête pour d'autres langues.
+- Thème sombre et clair.
+- Taille de l'interface réglable.
+- Tutoriels intégrés.
+- Aide contextuelle.
+- Raccourcis clavier sur ordinateur.
+- Interface utilisable sans glisser-déposer obligatoire.
+
+---
+
+# 21. Architecture technique visée
+
+- HTML pour la structure.
+- CSS responsive pour l'interface.
+- JavaScript moderne pour l'application et le moteur.
+- Canvas 2D pour le premier moteur de rendu.
+- WebGL2 puis WebGPU si disponible pour les fonctions graphiques avancées.
+- IndexedDB pour les projets locaux.
+- Service Worker/PWA pour le cache et le mode hors ligne de l'éditeur lorsque possible.
+- MOBScript avec lexer, parseur, représentation intermédiaire et interpréteur contrôlé.
+- Modules séparés : UI, éditeur, scènes, ressources, rendu, physique, audio, animation, scripts, export et tests.
+- Aucune dépendance externe obligatoire pour le noyau initial ; toute bibliothèque éventuelle devra être justifiée, licenciée, versionnée et testée.
+
+---
+
+# 22. Optimisation mobile
+
+- Interface compacte et panneaux rétractables.
+- Chargement à la demande.
+- Limite des textures et des dimensions d'images.
+- Culling et cache.
+- Réduction automatique des effets selon les performances.
+- Simulation à pas fixe pour la physique.
+- Rendu indépendant de la fréquence d'écran.
+- Mesures réelles sur plusieurs téléphones.
+- Prévention des fuites mémoire.
+- Sauvegardes non bloquantes.
+- Indication claire quand un projet dépasse les capacités de l'appareil.
+
+Objectif de conception : viser une expérience fluide, avec une cible de 60 images/seconde sur des projets légers et des appareils capables. Ce n'est pas une garantie universelle.
+
+---
+
+# 23. Tests et qualité
+
+Chaque module doit avoir :
+- tests unitaires ;
+- tests d'intégration ;
+- scène de démonstration ;
+- test tactile ;
+- test de sauvegarde/récupération ;
+- test d'import/export ;
+- vérification des erreurs console ;
+- validation sur appareils réels lorsque possible.
+
+Aucun module ne sera déclaré terminé uniquement parce que son code existe.
+
+---
+
+# 24. Plan A à Z — ordre de réalisation
+
+A. Définir la vision, les règles et les formats de projet.  
+B. Créer la structure du dépôt et les conventions de code.  
+C. Construire l'interface responsive mobile.  
+D. Construire l'accueil et le gestionnaire de projets.  
+E. Développer la sauvegarde locale et l'import/export de projet.  
+F. Construire l'éditeur de scènes et la hiérarchie.  
+G. Développer les objets, transforms et composants.  
+H. Développer le rendu 2D.  
+I. Développer les caméras, couches et tilemaps.  
+J. Développer la physique et les collisions 2D.  
+K. Développer les animations et timelines.  
+L. Concevoir MOBScript : grammaire, parseur et interpréteur.  
+M. Développer l'éditeur de code et le débogueur.  
+N. Développer le système visuel sans code.  
+O. Développer les interfaces et contrôles tactiles.  
+P. Développer l'audio et les effets.  
+Q. Développer le navigateur de ressources et les importations.  
+R. Développer les outils de test et de profilage.  
+S. Développer l'export web autonome.  
+T. Stabiliser, documenter et tester sur appareils réels.  
+U. Ajouter les comptes et la synchronisation facultative.  
+V. Ajouter les outils IA facultatifs.  
+W. Développer le socle 3D.  
+X. Ajouter les fonctions 3D avancées et optimiser.  
+Y. Développer les chaînes d'export mobile natif.  
+Z. Préparer la version stable, la documentation et les mises à jour.
+
+---
+
+# 25. Critères pour dire que le moteur est réellement utilisable
+
+Un utilisateur doit pouvoir, sans modifier manuellement le code source du moteur :
+1. créer un projet vide ;
+2. créer et organiser plusieurs scènes ;
+3. ajouter des objets et composants ;
+4. importer ses propres ressources ;
+5. configurer les objets dans l'inspecteur ;
+6. programmer un comportement en MOBScript ou avec les blocs ;
+7. créer animations, sons et interfaces ;
+8. lancer et déboguer son jeu ;
+9. sauvegarder, fermer puis rouvrir le projet ;
+10. exporter le jeu et le lancer en dehors de l'éditeur.
+
+La 3D et l'export natif auront leurs propres critères de validation.
+
+---
+
+# 26. État de départ
+
+- [x] Ancien prototype de jeu retiré.
+- [x] Vision du moteur définie.
+- [x] Architecture générale planifiée.
+- [x] Langage MOBScript spécifié au niveau conceptuel.
+- [x] Fonctionnalités A à Z listées.
+- [ ] Aucun moteur de production encore développé.
+- [ ] Prochaine étape : construire le socle de l'interface et du gestionnaire de projets, sans créer un jeu de démonstration imposé.
+
+**Règle de projet : une étape à la fois, fichiers complets, tests avant validation et documentation mise à jour à chaque étape.**
