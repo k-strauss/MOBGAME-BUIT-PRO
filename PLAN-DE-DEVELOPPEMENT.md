@@ -272,6 +272,7 @@ Les éléments indiqués comme extensions ne sont pas oubliés : ils seront plan
 - [x] Vision générale et architecture définies.
 - [x] Feuille de route des neuf étapes rédigée.
 - [x] Étape 1 : première version de l'éditeur créée dans index.html ; tests navigateur à effectuer.
-- [ ] Étapes 2 à 9 : à réaliser dans l'ordre.
+- [x] Étape 2 : première version des contrôles mobiles ajoutée dans index.html ; tests tactiles à effectuer.
+- [ ] Étapes 3 à 9 : à réaliser dans l'ordre.
 
-**État :** le code initial de l'étape 1 est enregistré dans index.html. La validation sur navigateur et téléphone reste à effectuer ; les étapes 2 à 9 ne sont pas commencées.
+**État :** les premières versions des étapes 1 et 2 sont enregistrées dans index.html. Les validations sur navigateur et téléphone restent à effectuer ; les étapes 3 à 9 ne sont pas commencées.
