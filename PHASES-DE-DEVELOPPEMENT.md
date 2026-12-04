@@ -166,3 +166,18 @@ Une étape n'est pas terminée parce que le code a été écrit. Elle doit :
 4. avoir des tests adaptés ;
 5. être documentée ;
 6. ne pas casser les étapes précédentes.
+
+
+## Phase 3 — Éditeur de scènes 2D — BASE IMPLÉMENTÉE
+- [x] Canvas 2D de 720 × 1280.
+- [x] Ajout de rectangles, cercles et objets texte.
+- [x] Sélection à la souris ou au toucher et sélection depuis la hiérarchie.
+- [x] Déplacement direct et redimensionnement par poignée en bas à droite.
+- [x] Grille activable/désactivable et zoom de vue.
+- [x] Hiérarchie dynamique et inspecteur synchronisés.
+- [x] Modification du nom, position, dimensions, rotation, couleur, texte, visibilité et verrouillage.
+- [x] Suppression d'objet et sauvegarde des changements dans IndexedDB.
+- [ ] Tests tactiles Android et multi-navigateurs à effectuer.
+- [ ] Sélection multiple, rotation par gizmo, copier/coller, annuler/rétablir et plusieurs scènes restent à développer.
+
+Limite : les formes sont dessinées sur le canvas de l'éditeur. Le moteur d'exécution, la physique et le rendu de jeu ne sont pas inclus.
