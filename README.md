@@ -1,54 +1,48 @@
-# MOBGAME-BUIT-PRO
+# MOBGAME-BUIT PRO
+## Le moteur de création de jeux vidéo pensé pour le mobile
 
-MOBGAME-BUIT PRO est un projet d'éditeur et de moteur de jeux 2D pensé pour les téléphones et le navigateur.
+MOBGAME-BUIT PRO est un projet de moteur de création de jeux vidéo utilisable directement dans un navigateur mobile. L'objectif est de donner aux créateurs les outils pour concevoir leurs propres jeux, sans devoir installer un logiciel lourd.
 
-## Démarrage
+**Ce dépôt contient actuellement le plan de conception. Le moteur lui-même n'est pas encore développé.**
 
-Ouvre **[index.html](./index.html)** dans un navigateur compatible pour découvrir la première version de l'éditeur.
+## Vision
+Créer un environnement de développement de jeux avec :
+- un éditeur visuel de scènes ;
+- une hiérarchie d'objets et un inspecteur ;
+- un moteur 2D complet, puis un moteur 3D progressif ;
+- un langage de programmation original, MOBScript ;
+- un système de ressources, d'animations, de physique, d'audio et d'interface ;
+- un aperçu jouable directement dans le navigateur ;
+- la sauvegarde, l'importation et l'exportation des projets.
 
-## État du projet
+## Utilisation prévue
+- Téléphone Android et iPhone, en mode portrait ou paysage.
+- Tablette et ordinateur.
+- Navigateur moderne, avec installation PWA facultative pour un accès plus pratique.
+- Fonctionnement local autant que possible ; connexion nécessaire pour les fonctions en ligne.
 
-- [x] Plan complet des neuf étapes : [PLAN-DE-DEVELOPPEMENT.md](./PLAN-DE-DEVELOPPEMENT.md)
-- [x] Première version de l'éditeur (étape 1) créée dans `index.html`
-- [ ] Tests sur différents navigateurs et téléphones
-- [x] Première version des contrôles mobiles (étape 2) créée dans `index.html` ; tests tactiles à effectuer
-- [x] Première version de la physique avancée (étape 3) créée dans `index.html` ; tests de jeu à effectuer
-- [ ] Étapes 4 à 9
+## Documents du projet
+1. [Plan complet de A à Z](PLAN-DE-DEVELOPPEMENT.md)
+2. [Architecture technique](ARCHITECTURE.md)
+3. [Langage MOBScript](LANGAGE-MOBSCRIPT.md)
+4. [Fonctionnalités de A à Z](FONCTIONNALITES-A-Z.md)
+5. [Phases et étapes de développement](PHASES-DE-DEVELOPPEMENT.md)
 
-## Étape 1 — Éditeur de base
+## Principes non négociables
+- Le produit est un **moteur/éditeur**, pas un jeu prédéfini.
+- L'interface doit être utilisable au doigt sur un petit écran.
+- Les projets doivent appartenir à leur créateur et être exportables.
+- Aucun abonnement ne doit être nécessaire pour ouvrir et modifier un projet local.
+- Les fonctions avancées seront ajoutées progressivement et testées sur de vrais appareils.
+- Ne jamais annoncer une compatibilité ou une performance qui n'a pas été vérifiée.
 
-La première version comprend :
-- une interface adaptée aux écrans mobiles ;
-- une liste d'objets avec Joueur, Sol et ajout de Pièce ;
-- un aperçu Canvas 360 × 400 ;
-- un inspecteur pour la couleur, la taille, la vitesse et la position X du joueur ;
-- une simulation avec gravité, sol et saut tactile ;
-- les commandes PLAY et STOP.
+## État actuel
+- [x] Ancien prototype de jeu retiré de la page d'accueil.
+- [x] Nouvelle vision et documentation de conception préparées.
+- [ ] Prototype de l'interface de l'éditeur.
+- [ ] Cœur du moteur 2D.
+- [ ] MOBScript V1.
+- [ ] Outils avancés et module 3D.
 
-Les tests réels dans les navigateurs mobiles restent à effectuer. Cette version est un premier socle de développement, pas encore le moteur complet.
-
-## Technologies
-
-HTML, CSS et JavaScript natifs. Aucune bibliothèque externe.
-
-## Étape 2 — Contrôles mobiles
-
-La deuxième version ajoute :
-- les boutons tactiles gauche et droite ;
-- un bouton SAUT ;
-- un joystick virtuel avec déplacement du pouce ;
-- la prise en charge du multi-touch pour avancer et sauter en même temps ;
-- la gestion du relâchement et de l'annulation du toucher pour éviter les commandes bloquées.
-
-La validation sur un vrai téléphone reste à effectuer. L'étape 2 est développée, mais pas encore déclarée validée.
-
-## Étape 3 — Physique avancée
-
-La troisième version ajoute :
-- les collisions avec les bords de la zone de jeu, le sol et le dessus/côtés des plateformes ;
-- le double saut (deux sauts avant de retoucher une surface) ;
-- des plateformes fixes, mobiles, tombantes et rebondissantes ;
-- une pente de démonstration suivie par les pieds du personnage ;
-- l'ajout et la configuration de plateformes dans l'inspecteur (position, largeur et comportement).
-
-La syntaxe JavaScript a été vérifiée. Les essais de gameplay sur navigateur et téléphone restent nécessaires : l'étape 3 est développée, mais pas encore validée.
+## Important
+MOBGAME-BUIT PRO est un projet ambitieux développé progressivement. Les objectifs décrivent la direction souhaitée, pas des fonctions déjà disponibles.
