@@ -40,6 +40,9 @@ Créer un environnement de développement de jeux avec :
 - [x] Ancien prototype de jeu retiré de la page d'accueil.
 - [x] Nouvelle vision et documentation de conception préparées.
 - [x] Socle de l'interface de l'éditeur (phase 1).
+- [x] Gestionnaire de projets et sauvegarde locale (phase 2).
+- [x] Éditeur de scènes 2D de base (phase 3).
+- [ ] Tests réels sur appareils mobiles.
 - [x] Gestionnaire de projets et stockage local IndexedDB (phase 2).
 - [ ] Tests sur appareils réels et récupération après fermeture à valider.
 - [ ] Éditeur de scènes fonctionnel (phase 3).
