@@ -273,6 +273,7 @@ Les éléments indiqués comme extensions ne sont pas oubliés : ils seront plan
 - [x] Feuille de route des neuf étapes rédigée.
 - [x] Étape 1 : première version de l'éditeur créée dans index.html ; tests navigateur à effectuer.
 - [x] Étape 2 : première version des contrôles mobiles ajoutée dans index.html ; tests tactiles à effectuer.
-- [ ] Étapes 3 à 9 : à réaliser dans l'ordre.
+- [x] Étape 3 : première version de la physique avancée ajoutée dans index.html ; tests de gameplay à effectuer.
+- [ ] Étapes 4 à 9 : à réaliser dans l'ordre.
 
-**État :** les premières versions des étapes 1 et 2 sont enregistrées dans index.html. Les validations sur navigateur et téléphone restent à effectuer ; les étapes 3 à 9 ne sont pas commencées.
+**État :** les premières versions des étapes 1 à 3 sont enregistrées dans index.html. Les validations sur navigateur et téléphone restent à effectuer ; les étapes 4 à 9 ne sont pas commencées.
