@@ -45,6 +45,16 @@
     .stage-shell{width:min(100%,360px);border:1px solid #3c526f;border-radius:12px;overflow:hidden;background:#0d1728;box-shadow:0 15px 40px #0007;touch-action:none}
     canvas{display:block;width:100%;height:auto;aspect-ratio:9/10;touch-action:none;outline:none}
     .hint{text-align:center;color:var(--muted);font-size:11px;padding:0 12px 4px}
+    .mobile-controls{width:min(100%,360px);margin:10px auto 2px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;user-select:none;-webkit-user-select:none;touch-action:none}
+    .direction-controls{display:flex;gap:9px;align-items:center}
+    .control-btn{width:58px;height:58px;border:1px solid #49617e;border-radius:16px;background:linear-gradient(145deg,#263b58,#17283f);color:#eaf7ff;font-size:23px;font-weight:900;box-shadow:0 5px 14px #0005;touch-action:none;user-select:none;-webkit-user-select:none}
+    .control-btn.jump{width:76px;height:76px;border-radius:50%;background:linear-gradient(145deg,#36c98d,#168b70);border-color:#5ce2ad;color:#06251b;font-size:14px}
+    .control-btn.active{transform:scale(.94);filter:brightness(1.35);box-shadow:0 0 0 3px #54d7e855}
+    .joystick-zone{height:104px;width:104px;position:relative;border:1px dashed #47617f;border-radius:50%;background:#101b2c;touch-action:none;display:grid;place-items:center;overflow:hidden}
+    .joystick-base{width:72px;height:72px;border:1px solid #405b79;border-radius:50%;background:#1b2b42;display:grid;place-items:center}
+    .joystick-knob{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#71e6ed,#3984d8);box-shadow:0 3px 12px #0008;pointer-events:none;transform:translate(0,0)}
+    .joystick-label{position:absolute;bottom:3px;font-size:9px;color:#91a9c5;letter-spacing:.5px;pointer-events:none}
+    @media(max-width:390px){.mobile-controls{gap:7px}.control-btn{width:51px;height:54px}.control-btn.jump{width:68px;height:68px}.joystick-zone{width:94px;height:94px}}
     .field{margin-bottom:15px}
     .field:last-child{margin-bottom:3px}
     .field-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
@@ -119,7 +129,18 @@
             <canvas id="gameCanvas" width="360" height="400" tabindex="0" aria-label="Aperçu du jeu. Touchez pour faire sauter le joueur."></canvas>
           </div>
         </div>
-        <div class="hint">Touchez l'aperçu pour faire sauter le joueur lorsque PLAY est actif.</div>
+        <div class="mobile-controls" aria-label="Commandes tactiles du jeu">
+          <div class="direction-controls">
+            <button class="control-btn" id="leftBtn" type="button" aria-label="Aller à gauche">◀</button>
+            <button class="control-btn" id="rightBtn" type="button" aria-label="Aller à droite">▶</button>
+            <button class="control-btn jump" id="jumpBtn" type="button" aria-label="Sauter">SAUT</button>
+          </div>
+          <div class="joystick-zone" id="joystickZone" aria-label="Joystick virtuel">
+            <div class="joystick-base"><div class="joystick-knob" id="joystickKnob"></div></div>
+            <span class="joystick-label">JOYSTICK</span>
+          </div>
+        </div>
+        <div class="hint">Utilisez ◀ ▶ ou le joystick pour avancer, et SAUT pour sauter. Deux doigts peuvent être utilisés en même temps.</div>
       </section>
 
       <aside class="panel" aria-label="Propriétés de l'objet">
@@ -144,6 +165,11 @@
       const playBtn = document.getElementById("playBtn");
       const stopBtn = document.getElementById("stopBtn");
       const addCoinBtn = document.getElementById("addCoinBtn");
+      const leftBtn = document.getElementById("leftBtn");
+      const rightBtn = document.getElementById("rightBtn");
+      const jumpBtn = document.getElementById("jumpBtn");
+      const joystickZone = document.getElementById("joystickZone");
+      const joystickKnob = document.getElementById("joystickKnob");
       const statusText = document.getElementById("statusText");
       const statusDot = document.getElementById("statusDot");
       const objectCount = document.getElementById("objectCount");
@@ -532,6 +558,86 @@
         canvas.focus({ preventScroll: true });
         jump();
       });
+
+      function bindHoldButton(button, keyName) {
+        const press = event => {
+          event.preventDefault();
+          if (!scene.running) return;
+          button.setPointerCapture?.(event.pointerId);
+          scene.keys[keyName] = true;
+          button.classList.add("active");
+        };
+        const release = event => {
+          if (event) event.preventDefault();
+          scene.keys[keyName] = false;
+          button.classList.remove("active");
+        };
+        button.addEventListener("pointerdown", press);
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      }
+
+      bindHoldButton(leftBtn, "left");
+      bindHoldButton(rightBtn, "right");
+      jumpBtn.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        if (!scene.running) return;
+        jumpBtn.setPointerCapture?.(event.pointerId);
+        jumpBtn.classList.add("active");
+        jump();
+      });
+      const releaseJump = event => {
+        if (event) event.preventDefault();
+        jumpBtn.classList.remove("active");
+      };
+      jumpBtn.addEventListener("pointerup", releaseJump);
+      jumpBtn.addEventListener("pointercancel", releaseJump);
+      jumpBtn.addEventListener("lostpointercapture", releaseJump);
+
+      let joystickPointer = null;
+      function updateJoystick(event) {
+        const rect = joystickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const max = rect.width * .32;
+        const dx = event.clientX - cx;
+        const dy = event.clientY - cy;
+        const distance = Math.hypot(dx, dy) || 1;
+        const scale = Math.min(1, max / distance);
+        const knobX = dx * scale;
+        const knobY = dy * scale;
+        joystickKnob.style.transform = "translate(" + knobX + "px," + knobY + "px)";
+        const axis = knobX / max;
+        scene.keys.left = axis < -.18;
+        scene.keys.right = axis > .18;
+      }
+      joystickZone.addEventListener("pointerdown", event => {
+        if (!scene.running || joystickPointer !== null) return;
+        event.preventDefault();
+        joystickPointer = event.pointerId;
+        joystickZone.setPointerCapture?.(event.pointerId);
+        joystickZone.classList.add("active");
+        updateJoystick(event);
+      });
+      joystickZone.addEventListener("pointermove", event => {
+        if (event.pointerId === joystickPointer) {
+          event.preventDefault();
+          updateJoystick(event);
+        }
+      });
+      function releaseJoystick(event) {
+        if (joystickPointer === null || (event && event.pointerId !== joystickPointer)) return;
+        if (event) event.preventDefault();
+        joystickPointer = null;
+        scene.keys.left = false;
+        scene.keys.right = false;
+        joystickKnob.style.transform = "translate(0,0)";
+        joystickZone.classList.remove("active");
+      }
+      joystickZone.addEventListener("pointerup", releaseJoystick);
+      joystickZone.addEventListener("pointercancel", releaseJoystick);
+      joystickZone.addEventListener("lostpointercapture", releaseJoystick);
 
       playBtn.addEventListener("click", startGame);
       stopBtn.addEventListener("click", stopGame);
