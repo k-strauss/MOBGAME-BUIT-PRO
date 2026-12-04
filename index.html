@@ -40,43 +40,21 @@
     </section>
     <main class="workspace" id="workspace">
       <aside class="desktop-panel hierarchy-panel" id="hierarchyPanel" aria-label="Hiérarchie">
-        <div class="panel-heading"><div><span class="eyebrow">STRUCTURE</span><h2>Hiérarchie</h2></div><span class="panel-count">0</span></div>
-        <div class="empty-panel"><span class="empty-icon">◇</span><strong>Aucun objet</strong><p>La liste des objets de la scène apparaîtra ici.</p></div>
-        <div class="panel-foot">Scène : <b>Scène principale</b></div>
+        <div class="panel-heading"><div><span class="eyebrow">STRUCTURE</span><h2>Hiérarchie</h2></div><button class="small-tool" id="addRectButton" type="button">＋</button></div><div class="hierarchy-list" id="hierarchyList"></div><div class="panel-foot">Scène : <b id="sceneFootName">Scène principale</b></div>
       </aside>
 
       <section class="center-stage" aria-label="Zone de travail">
         <div class="stage-toolbar">
-          <div class="view-tabs" role="tablist" aria-label="Mode de vue">
-            <button class="view-tab active" type="button" role="tab" aria-selected="true">Scène</button>
-            <button class="view-tab" type="button" role="tab" aria-selected="false" disabled title="Disponible dans une prochaine phase">Jeu</button>
-          </div>
-          <div class="stage-tools">
-            <span class="resolution-label">APERÇU MOBILE</span>
-            <button class="small-tool" id="fitButton" type="button" title="Ajuster l'aperçu">⌗</button>
-            <button class="small-tool" id="fullscreenButton" type="button" title="Plein écran">⛶</button>
-          </div>
+          <div class="view-tabs"><button class="view-tab active" type="button">Scène 2D</button></div><div class="stage-tools"><button class="small-tool" id="addRectStageButton" type="button">▭</button><button class="small-tool" id="addCircleButton" type="button">◯</button><button class="small-tool" id="addTextButton" type="button">T</button><button class="small-tool" id="deleteObjectButton" type="button">⌫</button><button class="small-tool" id="gridButton" type="button" aria-pressed="true">▦</button><button class="small-tool" id="zoomOutButton" type="button">−</button><span class="zoom-label" id="zoomLabel">100%</span><button class="small-tool" id="zoomInButton" type="button">＋</button><button class="small-tool" id="fitButton" type="button">⌗</button></div>
         </div>
         <div class="stage-area" id="stageArea">
-          <div class="device-frame" id="deviceFrame">
-            <div class="device-screen">
-              <div class="canvas-placeholder">
-                <div class="canvas-cross">＋</div>
-                <div class="canvas-title">Espace de création</div>
-                <p>Ton monde prendra forme ici.</p>
-                <span class="canvas-hint">Aucun objet dans cette scène</span>
-              </div>
-            </div>
-          </div>
-          <div class="stage-caption"><span class="live-dot"></span> Éditeur prêt <span class="caption-separator">•</span> Scène vide</div>
+          <div class="scene-viewport" id="sceneViewport"><div class="scene-board" id="sceneBoard"><canvas id="sceneCanvas" width="720" height="1280" aria-label="Zone de dessin de la scène 2D"></canvas></div></div><div class="stage-caption"><span class="live-dot"></span><span id="sceneCaption">Scène principale • 720 × 1280</span></div>
         </div>
-        <div class="bottom-status"><span>● Interface initialisée</span><span>Canvas 2D : prochaine phase</span><span id="viewportSize">Écran adaptatif</span></div>
+        <div class="bottom-status"><span>● Éditeur de scène 2D</span><span id="objectStatus">0 objet</span><span id="viewportSize">Écran adaptatif</span></div>
       </section>
 
       <aside class="desktop-panel inspector-panel" id="inspectorPanel" aria-label="Inspecteur">
-        <div class="panel-heading"><div><span class="eyebrow">PROPRIÉTÉS</span><h2>Inspecteur</h2></div><span class="inspect-symbol">⚙</span></div>
-        <div class="empty-panel"><span class="empty-icon">◎</span><strong>Aucune sélection</strong><p>Sélectionne un objet dans la hiérarchie pour consulter ses propriétés.</p></div>
-        <div class="panel-foot">En attente d'un objet</div>
+        <div class="panel-heading"><div><span class="eyebrow">PROPRIÉTÉS</span><h2>Inspecteur</h2></div><span class="inspect-symbol">⚙</span></div><div class="inspector-content" id="inspectorContent"></div><div class="panel-foot" id="inspectorFoot">En attente d'un objet</div>
       </aside>
     </main>
 
