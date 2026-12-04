@@ -109,3 +109,10 @@ Le moteur doit détecter les capacités disponibles et adapter les fonctions. Te
 
 ## 10. Règle de qualité
 Un module n'est validé qu'après tests unitaires, tests d'intégration, vérification sur navigateur et test sur appareils réels adaptés.
+
+
+## 11. Implémentation de la phase 2
+- Base IndexedDB `mobgame-pro-projects`, magasin `projects`, clé `id`.
+- Format de projet JSON versionné avec `format`, `formatVersion`, `scenes`, `assets` et `settings`.
+- Sauvegarde locale par projet ; export/import JSON de secours.
+- Les données restent dans le navigateur et sur l'appareil utilisé. Elles ne sont pas synchronisées entre appareils.
