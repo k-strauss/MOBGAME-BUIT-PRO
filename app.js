@@ -11,7 +11,7 @@
   const panelTemplates = {
     scene: () => '<div class="empty-panel"><span class="empty-icon">▦</span><strong>Vue de scène</strong><p>La zone centrale est prête à accueillir les outils de création dans les prochaines phases.</p></div>',
     hierarchy: () => '<div class="empty-panel"><span class="empty-icon">◇</span><strong>Aucun objet</strong><p>Les objets de ta scène apparaîtront ici lorsque le système de scènes sera développé.</p></div>',
-    inspector: () => '<div class="empty-panel"><span class="empty-icon">◎</span><strong>Aucune sélection</strong><p>Sélectionne un objet pour afficher ses propriétés. L'inspecteur complet arrive avec l'éditeur de scènes.</p></div>',
+    inspector: () => `<div class="empty-panel"><span class="empty-icon">◎</span><strong>Aucune sélection</strong><p>Sélectionne un objet pour afficher ses propriétés. L'inspecteur complet arrive avec l'éditeur de scènes.</p></div>`,
     resources: () => '<div class="resource-empty"><span>▧</span><div><strong>Bibliothèque vide</strong><p>Les images, sons, scripts et autres ressources seront rangés ici.</p></div></div>',
     console: () => '<div class="resource-empty"><span>⌘</span><div><strong>Console initialisée</strong><p>Aucun message pour le moment. Les outils de diagnostic arriveront avec le runtime.</p></div></div>'
   };
