@@ -36,7 +36,9 @@
     .object-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#26344c;font-size:16px}
     .object-name{font-weight:700;font-size:13px}
     .object-type{display:block;color:var(--muted);font-size:10px;margin-top:1px}
-    .add{width:100%;margin-top:10px;border:1px dashed #47617f;background:#15243a;color:#aeeef3;border-radius:10px;padding:10px;cursor:pointer;font-weight:700}
+    .add{width:100%;margin-top:8px;border:1px dashed #47617f;background:#15243a;color:#aeeef3;border-radius:10px;padding:10px;cursor:pointer;font-weight:700}
+    .add.secondary{border-style:solid;color:#d9e7ff;background:#1a2940}
+    .physics-note{margin-top:10px;padding:9px;border-radius:9px;background:#101b2c;color:#9fb3ce;font-size:10px;line-height:1.5}
     .stage-panel{padding-bottom:12px}
     .stage-head{padding:13px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
     .stage-title{font-weight:800;font-size:13px}
@@ -116,6 +118,8 @@
         <div class="panel-body">
           <div class="object-list" id="objectList"></div>
           <button class="add" id="addCoinBtn" type="button">＋ Ajouter une pièce</button>
+          <button class="add secondary" id="addPlatformBtn" type="button">＋ Ajouter une plateforme</button>
+          <div class="physics-note">Physique V2 : plateformes fixes, mobiles, tombantes, rebonds et pente de démonstration.</div>
         </div>
       </aside>
 
@@ -165,6 +169,7 @@
       const playBtn = document.getElementById("playBtn");
       const stopBtn = document.getElementById("stopBtn");
       const addCoinBtn = document.getElementById("addCoinBtn");
+      const addPlatformBtn = document.getElementById("addPlatformBtn");
       const leftBtn = document.getElementById("leftBtn");
       const rightBtn = document.getElementById("rightBtn");
       const jumpBtn = document.getElementById("jumpBtn");
@@ -205,6 +210,12 @@
           color: "#263c56"
         },
         coins: [],
+        platforms: [
+          { id:"platform-1", name:"Plateforme fixe", type:"platform", mode:"fixed", x:105, y:270, width:92, height:13, color:"#547b9e", startX:105, startY:270, moveRange:42, moveSpeed:1.1, phase:0, falling:false, fallTimer:0, vy:0 },
+          { id:"platform-2", name:"Plateforme mobile", type:"platform", mode:"moving", x:235, y:220, width:76, height:13, color:"#6a8fd0", startX:235, startY:220, moveRange:35, moveSpeed:1.35, phase:0, falling:false, fallTimer:0, vy:0 },
+          { id:"platform-3", name:"Plateforme rebond", type:"platform", mode:"bounce", x:25, y:300, width:58, height:13, color:"#42c99a", startX:25, startY:300, moveRange:0, moveSpeed:0, phase:0, falling:false, fallTimer:0, vy:0 }
+        ],
+        slopes: [{id:"slope-1", x1:205, y1:345, x2:330, y2:295, thickness:14}],
         selectedId: "player",
         keys: { left: false, right: false }
       };
@@ -213,7 +224,7 @@
       const playerStart = { x: 65, y: 306 };
 
       function allObjects() {
-        return [scene.player, scene.ground, ...scene.coins];
+        return [scene.player, scene.ground, ...scene.platforms, ...scene.coins];
       }
 
       function selectedObject() {
@@ -230,8 +241,8 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "object" + (item.id === scene.selectedId ? " selected" : "");
-        const icon = item.type === "player" ? "🧑" : item.type === "ground" ? "🟫" : "🪙";
-        const typeLabel = item.type === "player" ? "Personnage" : item.type === "ground" ? "Plateforme" : "Collectible";
+        const icon = item.type === "player" ? "🧑" : item.type === "ground" ? "🟫" : item.type === "platform" ? "🧱" : "🪙";
+        const typeLabel = item.type === "player" ? "Personnage" : item.type === "ground" ? "Sol" : item.type === "platform" ? "Plateforme " + item.mode : "Collectible";
         button.innerHTML = '<span class="object-icon" aria-hidden="true">' + icon + '</span><span><span class="object-name"></span><span class="object-type">' + typeLabel + '</span></span>';
         button.querySelector(".object-name").textContent = item.name;
         button.addEventListener("click", () => {
@@ -323,6 +334,37 @@
             drawScene();
           });
           inspector.appendChild(xField.wrapper);
+        } else if (item.type === "platform") {
+          const x = makeRange(0, 330, 1, item.x);
+          const xf = makeField("Position X", Math.round(item.x) + "", x);
+          x.addEventListener("input", () => { item.x = Number(x.value); item.startX = item.x; xf.output.textContent = x.value; drawScene(); });
+          inspector.appendChild(xf.wrapper);
+
+          const y = makeRange(80, 340, 1, item.y);
+          const yf = makeField("Position Y", Math.round(item.y) + "", y);
+          y.addEventListener("input", () => { item.y = Number(y.value); item.startY = item.y; yf.output.textContent = y.value; drawScene(); });
+          inspector.appendChild(yf.wrapper);
+
+          const width = makeRange(40, 180, 5, item.width);
+          const wf = makeField("Largeur", item.width + " px", width);
+          width.addEventListener("input", () => { item.width = Number(width.value); wf.output.textContent = item.width + " px"; drawScene(); });
+          inspector.appendChild(wf.wrapper);
+
+          const mode = document.createElement("select");
+          mode.style.cssText = "width:100%;padding:9px;border-radius:9px;background:#0d1524;color:#f4f7ff;border:1px solid var(--line);margin-bottom:12px";
+          [["fixed","Fixe"],["moving","Mobile"],["falling","Tombante"],["bounce","Rebondissante"]].forEach(([value,label]) => {
+            const option = document.createElement("option"); option.value=value; option.textContent=label; mode.appendChild(option);
+          });
+          mode.value = item.mode;
+          mode.addEventListener("change", () => { item.mode=mode.value; item.falling=false; item.fallTimer=0; item.vy=0; item.x=item.startX; item.y=item.startY; renderObjectList(); drawScene(); });
+          inspector.appendChild(makeField("Comportement", "", mode).wrapper);
+
+          const remove = document.createElement("button");
+          remove.type="button"; remove.className="btn";
+          remove.style.cssText="width:100%;margin-top:6px;border-color:#70404d;color:#ffb5bd";
+          remove.textContent="Supprimer cette plateforme";
+          remove.addEventListener("click", () => { scene.platforms=scene.platforms.filter(p=>p.id!==item.id); scene.selectedId="player"; renderObjectList(); renderInspector(); drawScene(); });
+          inspector.appendChild(remove);
         } else if (item.type === "coin") {
           const x = makeRange(10, 340, 1, item.x);
           const xf = makeField("Position X", Math.round(item.x) + "", x);
@@ -351,6 +393,15 @@
           info.textContent = "Le sol est fixe dans cette première étape. Ses propriétés avancées arriveront plus tard.";
           inspector.appendChild(info);
         }
+      }
+
+      let platformNumber = 3;
+      function addPlatform() {
+        platformNumber += 1;
+        const platform = { id:"platform-" + platformNumber, name:"Plateforme " + platformNumber, type:"platform", mode:"fixed", x:35 + (platformNumber % 3) * 55, y:185 + (platformNumber % 2) * 35, width:90, height:13, color:"#547b9e", startX:35 + (platformNumber % 3) * 55, startY:185 + (platformNumber % 2) * 35, moveRange:35, moveSpeed:1.1, phase:platformNumber, falling:false, fallTimer:0, vy:0 };
+        scene.platforms.push(platform);
+        scene.selectedId = platform.id;
+        renderObjectList(); renderInspector(); drawScene();
       }
 
       function addCoin() {
@@ -392,6 +443,40 @@
         ctx.fillStyle = "rgba(255,255,255,.55)";
         [[40,45],[105,80],[286,52],[325,130],[190,35]].forEach(point => {
           ctx.beginPath(); ctx.arc(point[0], point[1], 1.5, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      function drawPlatforms() {
+        scene.platforms.forEach(platform => {
+          ctx.save();
+          ctx.fillStyle = platform.color;
+          roundRect(ctx, platform.x, platform.y, platform.width, platform.height, 5);
+          ctx.fillStyle = "rgba(255,255,255,.25)";
+          ctx.fillRect(platform.x + 5, platform.y + 2, Math.max(0, platform.width - 10), 2);
+          if (platform.mode === "bounce") {
+            ctx.fillStyle = "#b8ffe1";
+            ctx.fillRect(platform.x + 8, platform.y + platform.height - 2, platform.width - 16, 3);
+          }
+          if (platform.mode === "moving") {
+            ctx.strokeStyle = "#b8d5ff"; ctx.setLineDash([3,3]); ctx.strokeRect(platform.startX - platform.moveRange, platform.startY - 5, platform.width + platform.moveRange * 2, platform.height + 10);
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawSlopes() {
+        scene.slopes.forEach(slope => {
+          ctx.save();
+          ctx.fillStyle = "#765f91";
+          ctx.beginPath();
+          ctx.moveTo(slope.x1, slope.y1);
+          ctx.lineTo(slope.x2, slope.y2);
+          ctx.lineTo(slope.x2, slope.y2 + slope.thickness);
+          ctx.lineTo(slope.x1, slope.y1 + slope.thickness);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#c2a8e8"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(slope.x1, slope.y1); ctx.lineTo(slope.x2, slope.y2); ctx.stroke();
+          ctx.restore();
         });
       }
 
@@ -464,6 +549,8 @@
           ctx.strokeRect(item.x - 4, item.y + 6 * item.size, w + 8, h - 2 * item.size);
         } else if (item.type === "coin") {
           ctx.beginPath(); ctx.arc(item.x, item.y, 16, 0, Math.PI * 2); ctx.stroke();
+        } else if (item.type === "platform") {
+          ctx.strokeRect(item.x - 3, item.y - 3, item.width + 6, item.height + 6);
         } else {
           ctx.strokeRect(2, scene.groundY - 2, 356, 54);
         }
@@ -475,6 +562,8 @@
         drawBackground();
         drawCoins();
         drawGround();
+        drawPlatforms();
+        drawSlopes();
         drawPlayer();
         if (!scene.running) drawSelection();
         if (!scene.running) {
@@ -492,6 +581,8 @@
         scene.player.y = playerStart.y;
         scene.player.vy = 0;
         scene.player.onGround = true;
+        scene.player.jumpCount = 0;
+        scene.platforms.forEach(platform => { platform.x=platform.startX; platform.y=platform.startY; platform.falling=false; platform.fallTimer=0; platform.vy=0; });
         scene.keys.left = false;
         scene.keys.right = false;
       }
@@ -517,28 +608,112 @@
         drawScene();
       }
 
+      function updatePlatforms(dt, timestamp) {
+        scene.platforms.forEach(platform => {
+          if (platform.mode === "moving" && !platform.falling) {
+            platform.x = platform.startX + Math.sin(timestamp / 1000 * platform.moveSpeed + platform.phase) * platform.moveRange;
+          }
+          if (platform.mode === "falling" && platform.falling) {
+            platform.vy += scene.gravity * dt;
+            platform.y += platform.vy * dt;
+            if (platform.y > scene.height + 40) {
+              platform.y = platform.startY;
+              platform.x = platform.startX;
+              platform.vy = 0;
+              platform.falling = false;
+              platform.fallTimer = 0;
+            }
+          }
+        });
+      }
+
       function gameLoop(timestamp) {
         if (!scene.running) return;
-        const dt = scene.lastTime ? Math.min((timestamp - scene.lastTime) / 1000, 0.032) : 0;
+        const dt = scene.lastTime ? Math.min((timestamp - scene.lastTime) / 1000, 0.025) : 0;
         scene.lastTime = timestamp;
         const p = scene.player;
-
-        if (scene.keys.left) p.x -= p.speed * dt;
-        if (scene.keys.right) p.x += p.speed * dt;
         const width = 30 * p.size;
-        p.x = Math.max(0, Math.min(360 - width, p.x));
+        const height = 42 * p.size;
+        const previousX = p.x;
+        const previousY = p.y;
+        const previousBottom = previousY + height;
+
+        updatePlatforms(dt, timestamp);
+
+        let moveX = (Number(scene.keys.right) - Number(scene.keys.left)) * p.speed * dt;
+        const nextX = p.x + moveX;
+        p.x = Math.max(0, Math.min(scene.width - width, nextX));
+
+        // Collisions latérales avec les plateformes : le joueur ne traverse pas leurs côtés.
+        scene.platforms.forEach(platform => {
+          const overlapY = p.y + height > platform.y + 2 && p.y < platform.y + platform.height - 1;
+          if (!overlapY) return;
+          if (moveX > 0 && previousX + width <= platform.x + 3 && p.x + width > platform.x) p.x = platform.x - width;
+          if (moveX < 0 && previousX >= platform.x + platform.width - 3 && p.x < platform.x + platform.width) p.x = platform.x + platform.width;
+        });
 
         p.vy += scene.gravity * dt;
         p.y += p.vy * dt;
-        const height = 42 * p.size;
-        const floorTop = scene.groundY - height;
-        if (p.y >= floorTop) {
-          p.y = floorTop;
+        p.onGround = false;
+        p.groundedPlatform = null;
+        const bottom = p.y + height;
+        const horizontalOverlap = (x, w) => p.x + width > x + 3 && p.x < x + w - 3;
+
+        // Sol principal et dessus des plateformes : détection du passage descendant.
+        let landingY = null;
+        let landingPlatform = null;
+        if (p.vy >= 0 && previousBottom <= scene.groundY + 2 && bottom >= scene.groundY && p.x + width > 0) landingY = scene.groundY;
+        scene.platforms.forEach(platform => {
+          if (p.vy < 0 || !horizontalOverlap(platform.x, platform.width)) return;
+          const crossedTop = previousBottom <= platform.y + 5 && bottom >= platform.y;
+          if (crossedTop && (landingY === null || platform.y < landingY)) {
+            landingY = platform.y;
+            landingPlatform = platform;
+          }
+        });
+
+        // Pentes : le pied du personnage suit la hauteur de la ligne inclinée.
+        if (p.vy >= 0) {
+          const centerX = p.x + width * .5;
+          scene.slopes.forEach(slope => {
+            const minX = Math.min(slope.x1, slope.x2), maxX = Math.max(slope.x1, slope.x2);
+            if (centerX < minX || centerX > maxX) return;
+            const ratio = (centerX - slope.x1) / (slope.x2 - slope.x1);
+            const surfaceY = slope.y1 + (slope.y2 - slope.y1) * ratio;
+            if (previousBottom <= surfaceY + 8 && bottom >= surfaceY && (landingY === null || surfaceY < landingY)) {
+              landingY = surfaceY;
+              landingPlatform = null;
+            }
+          });
+        }
+
+        if (landingY !== null) {
+          p.y = landingY - height;
           p.vy = 0;
           p.onGround = true;
-        } else {
-          p.onGround = false;
+          p.jumpCount = 0;
+          p.groundedPlatform = landingPlatform;
+          if (landingPlatform && landingPlatform.mode === "bounce") {
+            p.vy = -620;
+            p.onGround = false;
+            p.jumpCount = 1;
+          }
+          if (landingPlatform && landingPlatform.mode === "falling" && !landingPlatform.falling) {
+            landingPlatform.fallTimer += dt;
+            if (landingPlatform.fallTimer >= .28) landingPlatform.falling = true;
+          }
         }
+
+        // Les plateformes tombantes commencent leur chute quand le joueur reste dessus.
+        scene.platforms.forEach(platform => {
+          if (platform.mode !== "falling" || platform.falling) return;
+          if (p.groundedPlatform === platform) {
+            platform.fallTimer += dt;
+            if (platform.fallTimer >= .28) platform.falling = true;
+          } else if (platform.fallTimer > 0) {
+            platform.fallTimer = 0;
+          }
+        });
 
         drawScene();
         scene.animationId = requestAnimationFrame(gameLoop);
@@ -547,9 +722,12 @@
       function jump() {
         if (!scene.running) return;
         const p = scene.player;
-        if (p.onGround) {
-          p.vy = -440;
+        const maxJumps = 2;
+        if ((p.jumpCount || 0) < maxJumps) {
+          p.vy = p.jumpCount === 0 ? -440 : -400;
+          p.jumpCount = (p.jumpCount || 0) + 1;
           p.onGround = false;
+          p.groundedPlatform = null;
         }
       }
 
@@ -642,6 +820,7 @@
       playBtn.addEventListener("click", startGame);
       stopBtn.addEventListener("click", stopGame);
       addCoinBtn.addEventListener("click", addCoin);
+      addPlatformBtn.addEventListener("click", addPlatform);
 
       window.addEventListener("keydown", event => {
         if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(event.key)) event.preventDefault();
