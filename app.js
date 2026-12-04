@@ -1,156 +1,49 @@
-(() => {
-  "use strict";
-  const $ = (selector) => document.querySelector(selector);
-  const DB_NAME = "mobgame-pro-projects";
-  const DB_VERSION = 1;
-  const STORE = "projects";
-  const FORMAT_VERSION = 1;
-  let db = null;
-  let currentProject = null;
-  let saveTimer = null;
-  let toastTimer = null;
-  const homeScreen = $("#homeScreen");
-  const workspace = $("#workspace");
-  const drawer = $("#resourceDrawer");
-  const mobileNav = $(".mobile-nav");
-
-  function toast(message) {
-    const node=$("#toast"); node.textContent=message; node.classList.add("show");
-    clearTimeout(toastTimer); toastTimer=setTimeout(()=>node.classList.remove("show"),2600);
-  }
-  function openDatabase() {
-    return new Promise((resolve,reject)=>{
-      if(!("indexedDB" in window)){reject(new Error("IndexedDB indisponible"));return;}
-      const request=indexedDB.open(DB_NAME,DB_VERSION);
-      request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains(STORE))database.createObjectStore(STORE,{keyPath:"id"});};
-      request.onsuccess=()=>{db=request.result;resolve(db);};
-      request.onerror=()=>reject(request.error||new Error("Ouverture de la base impossible"));
-    });
-  }
-  function store(mode="readonly"){return db.transaction(STORE,mode).objectStore(STORE);}
-  function requestResult(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
-  const allProjects=()=>requestResult(store().getAll());
-  const getProject=(id)=>requestResult(store().get(id));
-  const putProject=(project)=>requestResult(store("readwrite").put(project));
-  const deleteProject=(id)=>requestResult(store("readwrite").delete(id));
-  function makeId(){return "p_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9);}
-  function blankProject(name){
-    const now=new Date().toISOString();
-    return {format:"MOBGAME-PROJECT",formatVersion:FORMAT_VERSION,id:makeId(),name,createdAt:now,updatedAt:now,scenes:[{id:"scene_main",name:"Scène principale",objects:[]}],assets:[],settings:{width:720,height:1280,background:"#17263b"}};
-  }
-  function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-  function formatDate(value){try{return new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));}catch(_){return "Date inconnue";}}
-  async function renderProjects(){
-    const projects=(await allProjects()).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
-    $("#projectCount").textContent=projects.length+" projet"+(projects.length>1?"s":"");
-    const list=$("#projectsList");
-    if(!projects.length){list.innerHTML='<div class="projects-empty"><span class="empty-icon">◇</span><strong>Aucun projet pour le moment</strong><p>Crée ton premier projet vide pour commencer.</p></div>';return;}
-    list.innerHTML=projects.map(p=>'<article class="project-card" data-id="'+escapeHtml(p.id)+'"><div class="project-card-main"><span class="project-card-icon">▧</span><div class="project-card-info"><strong>'+escapeHtml(p.name)+'</strong><small>Modifié le '+escapeHtml(formatDate(p.updatedAt))+'</small></div></div><div class="project-card-actions"><button class="open-project-button" data-action="open" type="button">Ouvrir</button><button class="secondary-button" data-action="rename" type="button">Renommer</button><button class="secondary-button" data-action="duplicate" type="button">Dupliquer</button><button class="danger-button" data-action="delete" type="button">Supprimer</button></div></article>').join("");
-  }
-  function showHome(){
-    homeScreen.hidden=false;workspace.hidden=true;drawer.hidden=true;mobileNav.hidden=true;
-    $("#projectName").textContent=currentProject?currentProject.name:"Aucun projet ouvert";
-    $("#saveStatus").textContent="Gestionnaire de projets";
-  }
-  function showEditor(){
-    homeScreen.hidden=true;workspace.hidden=false;drawer.hidden=false;mobileNav.hidden=false;
-    $("#projectName").textContent=currentProject.name;
-    $("#saveStatus").textContent="Projet ouvert";
-    document.title=currentProject.name+" — MOBGAME PRO";
-  }
-  async function openProject(id){
-    const project=await getProject(id);if(!project){toast("Projet introuvable");await renderProjects();return;}
-    currentProject=project;showEditor();toast("Projet ouvert");
-  }
-  async function createProject(name){
-    const clean=name.trim();if(!clean){toast("Entre un nom de projet");return;}
-    const project=blankProject(clean);await putProject(project);await renderProjects();await openProject(project.id);
-  }
-  function queueSave(){
-    if(!currentProject)return;
-    $("#saveStatus").textContent="Modifications…";
-    clearTimeout(saveTimer);
-    saveTimer=setTimeout(async()=>{
-      try{currentProject.updatedAt=new Date().toISOString();await putProject(currentProject);$("#saveStatus").textContent="Enregistré";await renderProjects();}
-      catch(error){$("#saveStatus").textContent="Erreur";toast("Sauvegarde impossible : "+error.message);}
-    },350);
-  }
-  async function saveNow(){
-    if(!currentProject){toast("Aucun projet ouvert");return;}
-    clearTimeout(saveTimer);currentProject.updatedAt=new Date().toISOString();
-    try{await putProject(currentProject);$("#saveStatus").textContent="Enregistré";toast("Projet enregistré sur cet appareil");await renderProjects();}
-    catch(error){toast("Erreur de sauvegarde : "+error.message);}
-  }
-  async function renameProject(id){
-    const p=await getProject(id);if(!p)return;
-    const name=prompt("Nouveau nom du projet :",p.name);if(name===null)return;
-    if(!name.trim()){toast("Le nom ne peut pas être vide");return;}
-    p.name=name.trim().slice(0,60);p.updatedAt=new Date().toISOString();await putProject(p);
-    if(currentProject&&currentProject.id===id){currentProject=p;$("#projectName").textContent=p.name;}
-    await renderProjects();toast("Projet renommé");
-  }
-  async function duplicateProject(id){
-    const p=await getProject(id);if(!p)return;
-    const copy=JSON.parse(JSON.stringify(p));copy.id=makeId();copy.name=(p.name+" - copie").slice(0,60);copy.createdAt=new Date().toISOString();copy.updatedAt=copy.createdAt;
-    await putProject(copy);await renderProjects();toast("Projet dupliqué");
-  }
-  async function removeProject(id){
-    const p=await getProject(id);if(!p)return;
-    if(!confirm('Supprimer définitivement le projet "'+p.name+'" de cet appareil ?'))return;
-    await deleteProject(id);if(currentProject&&currentProject.id===id){currentProject=null;showHome();}
-    await renderProjects();toast("Projet supprimé");
-  }
-  function downloadJson(filename,data){
-    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
-  function safeFilename(name){return name.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"projet";}
-  function validProject(p){return p&&p.format==="MOBGAME-PROJECT"&&Number.isInteger(p.formatVersion)&&p.formatVersion<=FORMAT_VERSION&&typeof p.id==="string"&&typeof p.name==="string"&&Array.isArray(p.scenes)&&Array.isArray(p.assets);}
-  async function importFile(file){
-    const text=await file.text();let data;
-    try{data=JSON.parse(text);}catch(_){throw new Error("Le fichier JSON est illisible");}
-    const incoming=Array.isArray(data)?data:(data&&data.format==="MOBGAME-BACKUP"?data.projects:[data]);
-    if(!incoming.length||incoming.some(p=>!validProject(p)))throw new Error("Ce fichier n'est pas une sauvegarde MOBGAME PRO valide");
-    for(const original of incoming){const p=JSON.parse(JSON.stringify(original));p.id=makeId();p.name=(p.name+" - importé").slice(0,60);p.updatedAt=new Date().toISOString();await putProject(p);}
-    await renderProjects();toast(incoming.length+" projet(s) importé(s)");
-  }
-  async function init(){
-    try{await openDatabase();$("#storageNote").textContent="Stockage IndexedDB actif sur cet appareil. Exporte régulièrement tes sauvegardes pour éviter toute perte.";}
-    catch(error){$("#storageNote").textContent="Stockage local indisponible : "+error.message;$("#createProjectForm button").disabled=true;toast("Le stockage local n'est pas disponible dans ce navigateur");return;}
-    await renderProjects();showHome();
-  }
-  $("#createProjectForm").addEventListener("submit",async event=>{event.preventDefault();try{await createProject($("#newProjectName").value);$("#newProjectName").value="";}catch(error){toast("Création impossible : "+error.message);}});
-  $("#projectsList").addEventListener("click",async event=>{
-    const button=event.target.closest("button[data-action]");if(!button)return;
-    const card=button.closest(".project-card");const id=card.dataset.id;
-    try{if(button.dataset.action==="open")await openProject(id);if(button.dataset.action==="rename")await renameProject(id);if(button.dataset.action==="duplicate")await duplicateProject(id);if(button.dataset.action==="delete")await removeProject(id);}
-    catch(error){toast("Opération impossible : "+error.message);}
-  });
-  $("#homeButton").addEventListener("click",async()=>{await saveNow();currentProject=null;showHome();await renderProjects();});
-  $("#saveButton").addEventListener("click",saveNow);
-  $("#exportAllButton").addEventListener("click",async()=>{
-    const projects=await allProjects();if(!projects.length){toast("Aucun projet à exporter");return;}
-    downloadJson("mobgame-pro-sauvegarde.json",{format:"MOBGAME-BACKUP",formatVersion:FORMAT_VERSION,exportedAt:new Date().toISOString(),projects});
-    toast("Sauvegarde exportée");
-  });
-  $("#importProjectButton").addEventListener("click",()=>$("#importProjectInput").click());
-  $("#importProjectInput").addEventListener("change",async event=>{const file=event.target.files[0];if(!file)return;try{await importFile(file);}catch(error){toast(error.message);}event.target.value="";});
-  $("#menuButton").addEventListener("click",()=>{const menu=$("#menuPopover");menu.hidden=!menu.hidden;$("#menuButton").setAttribute("aria-expanded",String(!menu.hidden));});
-  document.addEventListener("click",event=>{if(!event.target.closest("#menuPopover")&&!event.target.closest("#menuButton")){$("#menuPopover").hidden=true;$("#menuButton").setAttribute("aria-expanded","false");}});
-  $("#aboutButton").addEventListener("click",()=>{ $("#menuPopover").hidden=true;toast("MOBGAME-BUIT PRO — éditeur en développement.");});
-  $("#docsButton").addEventListener("click",()=>window.open("https://github.com/k-strauss/MOBGAME-BUIT-PRO","_blank","noopener,noreferrer"));
-  $("#layoutButton").addEventListener("click",()=>{document.documentElement.dataset.theme="dark";try{localStorage.removeItem("mobgame-theme");}catch(_){}toast("Thème réinitialisé");});
-  $("#themeButton").addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=next;try{localStorage.setItem("mobgame-theme",next);}catch(_){}toast(next==="light"?"Thème clair activé":"Thème sombre activé");});
-  try{const theme=localStorage.getItem("mobgame-theme");if(theme==="light"||theme==="dark")document.documentElement.dataset.theme=theme;}catch(_){}
-  $("#fitButton").addEventListener("click",()=>toast("Aperçu ajusté à la zone disponible"));
-  $("#fullscreenButton").addEventListener("click",async()=>{try{const target=$("#stageArea");if(!document.fullscreenElement&&target.requestFullscreen)await target.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen();}catch(_){toast("Plein écran indisponible");}});
-  document.querySelectorAll(".drawer-tab").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".drawer-tab").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});const content=$("#drawerContent");const name=button.dataset.drawer;const messages={resources:"Bibliothèque vide — les ressources seront ajoutées dans une phase ultérieure.",console:"Console initialisée — aucun message.",timeline:"Chronologie — disponible dans une phase ultérieure."};content.textContent=messages[name]||"";}));
-  const mobilePanel=$("#mobilePanel");
-  const panelNames={scene:"Scène",hierarchy:"Hiérarchie",inspector:"Inspecteur",resources:"Ressources",console:"Console"};
-  document.querySelectorAll(".mobile-nav-item").forEach(button=>button.addEventListener("click",()=>{const name=button.dataset.panel;$("#mobilePanelTitle").textContent=panelNames[name]||"Panneau";mobilePanel.hidden=name==="scene";$("#mobilePanelContent").textContent=name==="scene"?"":(panelNames[name]+" — outils disponibles dans les prochaines phases.");document.querySelectorAll(".mobile-nav-item").forEach(b=>{b.classList.toggle("active",b===button);if(b===button)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}));
-  $("#closePanelButton").addEventListener("click",()=>{$("#mobilePanel").hidden=true;});
-  function viewport(){const width=innerWidth;$("#viewportSize").textContent=width<=680?"Mode mobile":width<=1000?"Mode tablette":"Mode bureau";if(width>680)mobilePanel.hidden=true;}
-  addEventListener("resize",viewport,{passive:true});addEventListener("orientationchange",viewport,{passive:true});viewport();
-  document.querySelectorAll("button").forEach(button=>button.style.touchAction="manipulation");
-  init().catch(error=>{console.error(error);toast("Erreur au démarrage : "+error.message);});
+(()=>{"use strict";
+const $=s=>document.querySelector(s),DB="mobgame-pro-projects",STORE="projects";let db=null,project=null,selected=null,grid=true,zoom=1,drag=null,timer=null;
+const canvas=$("#sceneCanvas"),ctx=canvas.getContext("2d"),home=$("#homeScreen"),work=$("#workspace"),drawer=$("#resourceDrawer"),nav=$(".mobile-nav"),mobile=$("#mobilePanel");
+function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2400)}
+function rq(r){return new Promise((a,b)=>{r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)})}
+function openDB(){return new Promise((a,b)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"id"});r.onsuccess=()=>{db=r.result;a()};r.onerror=()=>b(r.error)})}
+const all=()=>rq(db.transaction(STORE).objectStore(STORE).getAll()),get=id=>rq(db.transaction(STORE).objectStore(STORE).get(id)),put=p=>rq(db.transaction(STORE,"readwrite").objectStore(STORE).put(p)),del=id=>rq(db.transaction(STORE,"readwrite").objectStore(STORE).delete(id));
+const uid=()=>"o_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function scene(){if(!project.scenes?.length)project.scenes=[{id:"scene_main",name:"Scène principale",objects:[]}];const s=project.scenes[0];s.objects=s.objects||[];return s}const objs=()=>scene().objects,chosen=()=>objs().find(o=>o.id===selected);
+function blank(name){const now=new Date().toISOString();return{format:"MOBGAME-PROJECT",formatVersion:1,id:uid(),name,createdAt:now,updatedAt:now,scenes:[{id:"scene_main",name:"Scène principale",objects:[]}],assets:[],settings:{width:720,height:1280,background:"#17263b"}}}
+async function projects(){const ps=(await all()).sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||""));$("#projectCount").textContent=ps.length+" projet"+(ps.length===1?"":"s");$("#projectsList").innerHTML=ps.length?ps.map(p=>'<article class="project-card" data-id="'+esc(p.id)+'"><div class="project-card-main"><span class="project-card-icon">▧</span><div class="project-card-info"><strong>'+esc(p.name)+'</strong><small>Modifié : '+esc(p.updatedAt||"")+'</small></div></div><div class="project-card-actions"><button class="open-project-button" data-action="open">Ouvrir</button><button class="secondary-button" data-action="rename">Renommer</button><button class="secondary-button" data-action="duplicate">Dupliquer</button><button class="danger-button" data-action="delete">Supprimer</button></div></article>').join(""):'<div class="projects-empty"><strong>Aucun projet pour le moment</strong><p>Crée ton premier projet vide.</p></div>'}
+function homeView(){home.hidden=false;work.hidden=true;drawer.hidden=true;nav.hidden=true;mobile.hidden=true;$("#projectName").textContent="Aucun projet ouvert";$("#saveStatus").textContent="Gestionnaire de projets"}
+function editorView(){home.hidden=true;work.hidden=false;drawer.hidden=false;nav.hidden=false;$("#projectName").textContent=project.name;$("#saveStatus").textContent="Projet ouvert";document.title=project.name+" — MOBGAME PRO";render()}
+async function save(silent=false){if(!project)return;clearTimeout(timer);project.updatedAt=new Date().toISOString();await put(project);$("#saveStatus").textContent="Enregistré";await projects();if(!silent)toast("Projet enregistré")}
+function changed(){if(!project)return;$("#saveStatus").textContent="Modifications…";clearTimeout(timer);timer=setTimeout(()=>save(true).catch(e=>toast(e.message)),500)}
+function add(type){if(!project)return;const d={rect:["Rectangle",180,120,"#65e4c4"],circle:["Cercle",130,130,"#7998ff"],text:["Texte",260,70,"#ffffff"]}[type],n=objs().length+1,o={id:uid(),type,name:d[0]+" "+n,x:270,y:500,w:d[1],h:d[2],rotation:0,fill:d[3],text:type==="text"?"Nouveau texte":"",visible:true,locked:false};objs().push(o);selected=o.id;render();changed();toast(o.name+" ajouté")}
+function remove(){if(!chosen())return;scene().objects=objs().filter(o=>o.id!==selected);selected=null;render();changed()}
+function draw(){ctx.clearRect(0,0,720,1280);ctx.fillStyle=project?.settings?.background||"#17263b";ctx.fillRect(0,0,720,1280);if(grid){ctx.strokeStyle="rgba(200,220,255,.13)";ctx.lineWidth=1;for(let x=0;x<=720;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1280);ctx.stroke()}for(let y=0;y<=1280;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(720,y);ctx.stroke()}}
+for(const o of objs()){if(o.visible===false)continue;ctx.save();ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.fill||"#65e4c4";if(o.type==="circle"){ctx.beginPath();ctx.ellipse(0,0,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fill()}else if(o.type==="text"){ctx.font="bold 38px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.text||o.name,0,0,o.w)}else ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);if(o.id===selected){ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.setLineDash([10,7]);ctx.strokeRect(-o.w/2,-o.h/2,o.w,o.h);ctx.setLineDash([]);ctx.fillStyle="#fff";ctx.fillRect(o.w/2-12,o.h/2-12,24,24)}ctx.restore()}}
+function hierarchy(){const l=$("#hierarchyList");$(".panel-count").textContent=objs().length;$("#objectStatus").textContent=objs().length+" objet"+(objs().length===1?"":"s");l.innerHTML=objs().length?objs().map(o=>'<button class="hierarchy-item '+(o.id===selected?"selected":"")+'" data-object-id="'+esc(o.id)+'"><span class="hierarchy-type">'+(o.type==="circle"?"◯":o.type==="text"?"T":"▭")+'</span><span class="hierarchy-name">'+esc(o.name)+'</span><span class="hierarchy-state">'+(o.locked?"▣":o.visible===false?"◌":"")+'</span></button>').join(""):'<div class="empty-panel"><strong>Aucun objet</strong><p>Utilise + pour ajouter une forme.</p></div>'}
+function fld(label,key,value,type="number"){return '<label class="inspector-field"><span>'+label+'</span><input data-prop="'+key+'" type="'+type+'" value="'+esc(value)+'"></label>'}
+function inspector(){const o=chosen(),box=$("#inspectorContent");if(!o){box.innerHTML='<div class="empty-panel"><strong>Aucune sélection</strong><p>Sélectionne un objet dans la scène ou la hiérarchie.</p></div>';$("#inspectorFoot").textContent="En attente d’un objet";return}box.innerHTML='<div class="inspector-form"><section class="inspector-group"><h3>Général</h3>'+fld("Nom","name",o.name,"text")+'</section><section class="inspector-group"><h3>Transformation</h3><div class="inspector-grid">'+fld("Position X","x",o.x)+fld("Position Y","y",o.y)+fld("Largeur","w",o.w)+fld("Hauteur","h",o.h)+fld("Rotation °","rotation",o.rotation)+'</div></section><section class="inspector-group"><h3>Apparence</h3>'+fld("Couleur","fill",o.fill,"color")+(o.type==="text"?fld("Texte","text",o.text,"text"):"")+'</section><div class="inspector-toggles"><label><input data-prop="visible" type="checkbox" '+(o.visible!==false?"checked":"")+'> Visible</label><label><input data-prop="locked" type="checkbox" '+(o.locked?"checked":"")+'> Verrouillé</label></div><button class="danger-button inspector-delete" id="inspectorDelete">Supprimer cet objet</button></div>';$("#inspectorFoot").textContent=o.name}
+function mobileRender(){if(mobile.hidden)return;const n=$("#mobilePanelTitle").textContent;$("#mobilePanelContent").innerHTML=n==="Hiérarchie"?$("#hierarchyList").innerHTML:n==="Inspecteur"?$("#inspectorContent").innerHTML:'<div class="resource-empty"><strong>'+esc(n)+'</strong><p>Outils complémentaires à venir.</p></div>'}
+function render(){if(!project)return;scene();$("#sceneFootName").textContent=scene().name;$("#sceneCaption").textContent=scene().name+" • 720 × 1280";hierarchy();inspector();draw();mobileRender()}
+function pt(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*1280/r.height}}
+function hit(p){for(let i=objs().length-1;i>=0;i--){const o=objs()[i];if(o.visible!==false&&!o.locked&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h)return o}return null}
+canvas.addEventListener("pointerdown",e=>{if(!project)return;const p=pt(e),o=hit(p);selected=o?.id||null;drag=o?{p,x:o.x,y:o.y,w:o.w,h:o.h,resize:p.x>o.x+o.w-28&&p.y>o.y+o.h-28}:null;render();if(o)canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointermove",e=>{if(!drag)return;const o=chosen();if(!o)return;const p=pt(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;if(drag.resize){o.w=Math.max(20,Math.round(drag.w+dx));o.h=Math.max(20,Math.round(drag.h+dy))}else{o.x=Math.round(drag.x+dx);o.y=Math.round(drag.y+dy)}draw();inspector()});
+function finish(){if(drag){drag=null;render();changed()}}canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);
+$("#hierarchyList").addEventListener("click",e=>{const b=e.target.closest("[data-object-id]");if(b){selected=b.dataset.objectId;render()}});
+function updateField(e){const f=e.target.closest("[data-prop]"),o=chosen();if(!f||!o)return;const k=f.dataset.prop;o[k]=f.type==="checkbox"?f.checked:f.type==="number"?Number(f.value):f.value;draw();if(k==="name")hierarchy();changed()}
+$("#inspectorContent").addEventListener("input",updateField);$("#inspectorContent").addEventListener("change",()=>{hierarchy();inspector();draw()});$("#inspectorContent").addEventListener("click",e=>{if(e.target.id==="inspectorDelete")remove()});
+$("#mobilePanelContent").addEventListener("click",e=>{const b=e.target.closest("[data-object-id]");if(b){selected=b.dataset.objectId;render()}if(e.target.id==="inspectorDelete")remove()});$("#mobilePanelContent").addEventListener("input",updateField);
+$("#createProjectForm").addEventListener("submit",async e=>{e.preventDefault();const p=blank($("#newProjectName").value.trim());if(!p.name)return;await put(p);project=p;selected=null;$("#newProjectName").value="";await projects();editorView();toast("Projet créé")});
+$("#projectsList").addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(!b)return;const id=b.closest(".project-card").dataset.id,p=await get(id);if(b.dataset.action==="open"){project=p;selected=null;editorView()}if(b.dataset.action==="rename"){const n=prompt("Nouveau nom :",p.name);if(n?.trim()){p.name=n.trim();await put(p);if(project?.id===id)project=p;await projects()}}if(b.dataset.action==="duplicate"){p.id=uid();p.name+=" - copie";await put(p);await projects()}if(b.dataset.action==="delete"&&confirm("Supprimer ce projet ?")){await del(id);if(project?.id===id){project=null;homeView()}await projects()}});
+$("#homeButton").addEventListener("click",async()=>{await save(true);project=null;homeView();await projects()});$("#saveButton").addEventListener("click",()=>save());
+$("#addRectButton").addEventListener("click",()=>add("rect"));$("#addRectStageButton").addEventListener("click",()=>add("rect"));$("#addCircleButton").addEventListener("click",()=>add("circle"));$("#addTextButton").addEventListener("click",()=>add("text"));$("#deleteObjectButton").addEventListener("click",remove);
+$("#gridButton").addEventListener("click",()=>{grid=!grid;$("#gridButton").setAttribute("aria-pressed",String(grid));draw()});
+function setZoom(v){zoom=Math.max(.6,Math.min(1.6,v));$("#zoomLabel").textContent=Math.round(zoom*100)+"%";$("#sceneBoard").style.transform="scale("+zoom+")"}$("#zoomInButton").addEventListener("click",()=>setZoom(zoom+.1));$("#zoomOutButton").addEventListener("click",()=>setZoom(zoom-.1));$("#fitButton").addEventListener("click",()=>setZoom(1));
+$("#exportAllButton").addEventListener("click",async()=>{const ps=await all(),a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify({format:"MOBGAME-BACKUP",projects:ps},null,2)],{type:"application/json"}));a.href=u;a.download="mobgame-pro-sauvegarde.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+$("#importProjectButton").addEventListener("click",()=>$("#importProjectInput").click());$("#importProjectInput").addEventListener("change",async e=>{try{const d=JSON.parse(await e.target.files[0].text()),ps=d.projects||[d];for(const p of ps){if(p.format!=="MOBGAME-PROJECT"||!Array.isArray(p.scenes))throw Error("Sauvegarde invalide");p.id=uid();p.name+=" - importé";await put(p)}await projects();toast("Importation terminée")}catch(x){toast(x.message)}e.target.value=""});
+$("#themeButton").addEventListener("click",()=>{const t=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=t;try{localStorage.setItem("mobgame-theme",t)}catch(_){}});try{const t=localStorage.getItem("mobgame-theme");if(t)document.documentElement.dataset.theme=t}catch(_){}
+$("#menuButton").addEventListener("click",()=>$("#menuPopover").hidden=!$("#menuPopover").hidden);document.addEventListener("click",e=>{if(!e.target.closest("#menuPopover")&&!e.target.closest("#menuButton"))$("#menuPopover").hidden=true});
+$("#aboutButton").addEventListener("click",()=>toast("MOBGAME-BUIT PRO — éditeur en développement."));$("#docsButton").addEventListener("click",()=>window.open("https://github.com/k-strauss/MOBGAME-BUIT-PRO","_blank","noopener,noreferrer"));$("#layoutButton").addEventListener("click",()=>{document.documentElement.dataset.theme="dark";toast("Affichage réinitialisé")});
+document.querySelectorAll(".drawer-tab").forEach(b=>b.addEventListener("click",()=>{$(".drawer-tab.active")?.classList.remove("active");b.classList.add("active");$("#drawerContent").textContent=b.dataset.drawer==="console"?"Console initialisée — aucune erreur.":b.dataset.drawer==="timeline"?"Chronologie disponible en phase 8.":"Bibliothèque vide — ressources en phase 7."}));
+const names={scene:"Scène",hierarchy:"Hiérarchie",inspector:"Inspecteur",resources:"Ressources",console:"Console"};document.querySelectorAll(".mobile-nav-item").forEach(b=>b.addEventListener("click",()=>{$("#mobilePanelTitle").textContent=names[b.dataset.panel];mobile.hidden=b.dataset.panel==="scene";document.querySelectorAll(".mobile-nav-item").forEach(x=>x.classList.toggle("active",x===b));mobileRender()}));$("#closePanelButton").addEventListener("click",()=>mobile.hidden=true);
+function viewport(){const w=innerWidth;$("#viewportSize").textContent=w<=680?"Mode mobile":w<=1000?"Mode tablette":"Mode bureau";if(w>680)mobile.hidden=true}addEventListener("resize",viewport,{passive:true});addEventListener("orientationchange",viewport,{passive:true});viewport();
+async function init(){try{await openDB();$("#storageNote").textContent="IndexedDB actif : projets conservés dans ce navigateur.";await projects();homeView()}catch(e){$("#storageNote").textContent="Stockage local indisponible : "+e.message;toast("Impossible d'ouvrir le stockage local.")}}init().catch(e=>{console.error(e);toast(e.message)});
 })();
