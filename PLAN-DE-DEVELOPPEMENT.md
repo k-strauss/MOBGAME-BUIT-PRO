@@ -1,7 +1,7 @@
 # PLAN COMPLET — MOBGAME-BUIT PRO
 ## Concevoir un moteur de création de jeux vidéo dans un navigateur mobile
 
-**Statut : phase 1 réalisée — socle de l'interface responsive créé. Le moteur de jeu reste à développer.**
+**Statut : phases 1 et 2 créées ; phase 3 : éditeur de scènes 2D de base implémenté, tests réels à compléter. Le moteur d'exécution reste à développer.**
 
 ---
 
@@ -536,6 +536,6 @@ La 3D et l'export natif auront leurs propres critères de validation.
 - [x] Socle de l'interface web mobile créé (`index.html`, `styles.css`, `app.js`).
 - [x] Navigation mobile, panneaux rétractables, thèmes et menu de base.
 - [ ] Tests sur appareils réels à effectuer.
-- [ ] Prochaine étape : phase 2, gestionnaire de projets et sauvegarde locale.
+- [x] Gestionnaire de projets et sauvegarde locale (phase 2).\n- [x] Éditeur de scènes 2D de base (phase 3) : formes, sélection, déplacement, redimensionnement, hiérarchie, inspecteur et sauvegarde.\n- [ ] Tests réels sur appareils mobiles.\n- [ ] Prochaine étape : phase 4, cœur du moteur 2D.
 
 **Règle de projet : une étape à la fois, fichiers complets, tests avant validation et documentation mise à jour à chaque étape.**
