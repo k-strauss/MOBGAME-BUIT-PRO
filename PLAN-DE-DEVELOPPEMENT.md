@@ -1,7 +1,7 @@
 # PLAN COMPLET — MOBGAME-BUIT PRO
 ## Concevoir un moteur de création de jeux vidéo dans un navigateur mobile
 
-**Statut : phases 1 et 2 créées ; phase 3 : éditeur de scènes 2D de base implémenté, tests réels à compléter. Le moteur d'exécution reste à développer.**
+**Statut : phases 1 à 3 implémentées à leur niveau de base ; tests réels à compléter. Le runtime de jeu reste à développer.**
 
 ---
 
