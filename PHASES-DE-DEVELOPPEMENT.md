@@ -23,13 +23,18 @@ Chaque phase doit être terminée et testée avant de passer à la suivante. Les
 
 **Note :** la phase 1 construit le cadre de l'éditeur. Les outils de création, le moteur 2D et l'exécution Play ne sont pas encore implémentés.
 
-## Phase 2 — Accueil et projets
-- Création et ouverture de projets.
-- Modèle vide.
-- Sauvegarde IndexedDB.
-- Autosave et récupération.
-- Import/export d'archive.
-- Migration de versions.
+## Phase 2 — Accueil et projets — BASE CRÉÉE
+- [x] Accueil et liste des projets.
+- [x] Création de projets vides.
+- [x] Ouverture, renommage, duplication et suppression.
+- [x] Stockage local IndexedDB.
+- [x] Sauvegarde manuelle et mise à jour automatique des métadonnées.
+- [x] Export de tous les projets et import de sauvegarde JSON.
+- [x] Version du format de projet et validation des imports.
+- [ ] Récupération après fermeture brutale à tester sur appareils réels.
+- [ ] Migration automatique entre versions à développer lorsqu'un changement de format sera nécessaire.
+
+**Limite actuelle :** l'éditeur ne modifie pas encore de scènes ni d'objets. Les projets sont créés avec une scène vide. La sauvegarde JSON est un format de secours, pas une archive ZIP.
 
 ## Phase 3 — Éditeur de scènes
 - Vue de scène.
@@ -140,7 +145,8 @@ Chaque phase doit être terminée et testée avant de passer à la suivante. Les
 ## État de validation au 4 décembre 2026
 - Phase 1 : code créé et vérifications statiques effectuées.
 - Tests physiques sur Android/iPhone : non effectués depuis cet environnement.
-- Phase 2 et suivantes : non commencées.
+- Phase 2 : gestionnaire et stockage IndexedDB créés ; tests réels et récupération après fermeture à compléter.
+- Phase 3 et suivantes : non commencées.
 
 ## Phase 17 — Version stable
 - Audit sécurité.
